@@ -1,0 +1,12 @@
+FIREBASE SETUP (free plan)
+1. https://console.firebase.google.com  -> Create project
+2. Project settings -> Add app -> Web (</>) -> config copy karke config.js mein bharo
+3. Authentication -> Sign-in method -> Email/Password aur Google ON karo
+4. Authentication -> Settings -> Authorized domains -> aapka-username.github.io jodo
+5. Firestore Database -> Create (production mode) -> Rules tab mein firestore.rules ka poora text paste -> Publish
+6. Website par account banao. Authentication -> Users se apni User UID copy karo
+7. Firestore -> Start collection "admins" -> Document ID = aapki UID -> ek field: ok = true
+8. Website reload -> Account -> Admin panel
+
+VIDEO/PDF: admin panel mein link dalo (YouTube unlisted / Google Drive).
+Dhyan: jisne khareeda hai woh link aage share kar sakta hai.

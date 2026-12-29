@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function admin() { return signedIn() && exists(/databases/$(db)/documents/admins/$(request.auth.uid)); }
+    function bought(item) {
+      return signedIn()
+        && exists(/databases/$(db)/documents/orders/$(request.auth.uid + '_' + item))
+        && get(/databases/$(db)/documents/orders/$(request.auth.uid + '_' + item)).data.status == 'approved';
+    }
+    match /admins/{uid} { allow read: if signedIn() && request.auth.uid == uid; }
+    match /items/{item} {
+      allow read: if true;
+      allow write: if admin();
+      match /lessons/{l} {
+        allow read: if admin() || get(/databases/$(db)/documents/items/$(item)).data.price == 0 || bought(item);
+        allow write: if admin();
+      }
+    }
+    match /orders/{id} {
+      allow read: if admin() || (signedIn() && (resource == null ? id.matches(request.auth.uid + '_.*') : resource.data.uid == request.auth.uid));
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && id == request.auth.uid + '_' + request.resource.data.itemId
+        && request.resource.data.status == 'pending'
+        && request.resource.data.price == get(/databases/$(db)/documents/items/$(request.resource.data.itemId)).data.price;
+      allow update, delete: if admin();
+    }
+    match /questions/{q} { allow read: if true; allow write: if admin(); }
+    match /notices/{n} { allow read: if true; allow write: if admin(); }
+    match /doubts/{d} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update, delete: if admin();
+    }
+  }
+}
