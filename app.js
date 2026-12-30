@@ -152,7 +152,7 @@ const pages = {
   }
 };
 
-window.extendPages?.(pages, { el, card, p, h2, input, btn, C, list, mine, render, get user() { return user; }, get isAdmin() { return isAdmin; }, get db() { return db; }, get F() { return F; }, logout: () => A.signOut(auth) });
+window.extendPages?.(pages, { el, card, p, h2, input, btn, C, list, mine, render, get user() { return user; }, get isAdmin() { return isAdmin; }, get db() { return db; }, get F() { return F; }, get A() { return A; }, get auth() { return auth; }, logout: () => A.signOut(auth) });
 
 async function shop(type, title) {
   if (!ready) return [h2(title), card(p('Setup pending'))];

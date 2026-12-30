@@ -94,3 +94,27 @@
     };
   };
 })();
+
+/* ADVIK-V2: student ke liye floating chat button */
+(function () {
+  var base = window.extendPages;
+  window.extendPages = function (pages, x) {
+    if (base) base(pages, x);
+    var fab = x.el('a', { className: 'chatfab', href: '#chat', textContent: '💬 Chat with Team' });
+    var uid = null, off = null;
+    document.body.append(fab);
+    function sync() {
+      fab.hidden = x.isAdmin || /^#(chat|admin|item)/.test(location.hash);
+      var now = x.user && !x.isAdmin ? x.user.uid : null;
+      if (now === uid) return;
+      if (off) off();
+      off = null; uid = now; fab.classList.remove('new');
+      if (now) off = x.F.onSnapshot(x.F.doc(x.db, 'chats', now), function (s) {
+        fab.classList.toggle('new', !!(s.exists() && s.data().userUnread));
+      }, function () {});
+    }
+    new MutationObserver(sync).observe(document.getElementById('app'), { childList: true });
+    addEventListener('hashchange', sync);
+    sync();
+  };
+})();
