@@ -108,7 +108,7 @@ window.extendPages = function (pages, x) {
     cls.onchange = swap; swap();
     var place = window.placeFields(v);
     return [h2('My Profile'),
-      el('div', { className: 'phead' }, el('div', { className: 'pwrap' }, av, cam), sheet, el('b', { textContent: v.name || 'Student' }), el('small', { textContent: x.user.email }), file),
+      el('div', { className: 'phead' }, el('div', { className: 'pwrap' }, av, cam), sheet, el('b', { textContent: v.name || 'Student' }), file),
       card(lab('Name', name), lab('Class', cls), boardBox, mediumBox, lab('State', place.state), lab('City / District', place.city), btn('Save', async function () {
         var drop = cls.value === 'Dropper';
         await x.F.setDoc(ref, { name: name.value.trim(), cls: cls.value, board: drop ? '' : board.value, medium: medium.value, state: place.state.value, city: place.city.value.trim(), photo: photo }, { merge: true });
@@ -231,9 +231,9 @@ window.extendPages = function (pages, x) {
     var go = function (icon, text, href) { item('a', icon, text, { href: href, onclick: close }); };
     var name = x.user ? (x.user.displayName || x.user.email.split('@')[0]) : 'Student';
     var mini = el('div', { className: 'av', textContent: name.charAt(0).toUpperCase() });
-    if (x.user) x.F.getDoc(x.F.doc(x.db, 'users', x.user.uid)).then(function (d) { if (d.exists()) face(mini, d.data().photo, name); }).catch(function () {});
+    if (x.user) x.F.getDoc(x.F.doc(x.db, 'users', x.user.uid)).then(function (d) { if (d.exists()) { var n = d.data().name || name; face(mini, d.data().photo, n); side.querySelector('.phead b').textContent = 'Hi, ' + n; } }).catch(function () {});
     side.append(el('div', { className: 'phead' }, mini,
-      el('b', { textContent: 'Hi, ' + name }), el('small', { textContent: x.user ? x.user.email : 'Log in to continue' })));
+      el('b', { textContent: 'Hi, ' + name }), el('small', { textContent: x.user ? '' : 'Log in to continue' })));
     var dark = document.documentElement.dataset.theme === 'dark';
     go('user', 'View Profile', '#profile');
     go('bag', 'My Batches', '#my');

@@ -109,7 +109,7 @@ const pages = {
     const themeCard = card(el('h3', { textContent: 'Theme' }), theme);
     if (user) {
       const orders = isAdmin ? [] : await mine('orders');
-      return [h2('Account'), card(p(user.email),
+      return [h2('Account'), card(p((await F.getDoc(F.doc(db, 'users', user.uid))).data()?.name || user.displayName || user.email.split('@')[0]),
         isAdmin ? el('a', { className: 'btn', textContent: 'Admin panel', href: '#admin' }) : null,
         btn('Logout', () => A.signOut(auth), 'alt')),
         ...orders.map(o => card(el('h3', { textContent: o.title }), p(o.status === 'approved' ? 'Active' : 'Being verified'), el('a', { textContent: 'Open', href: '#item/' + o.itemId }))), themeCard];
