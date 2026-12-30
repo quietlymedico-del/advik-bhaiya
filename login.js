@@ -104,7 +104,7 @@
 
     // Raat 12 baje ke baad app dobara khole to nayi motivation
     document.addEventListener('visibilitychange', function () {
-      if (!document.hidden && location.hash === '#me' && today() !== shown && !document.querySelector('.lg-form input:focus')) x.render();
+      if (!document.hidden && (location.hash === '#me' || !x.user) && today() !== shown && !document.querySelector('.lg-form input:focus')) x.render();
     });
   };
 })();

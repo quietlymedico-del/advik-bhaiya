@@ -20,3 +20,4 @@
 .lg-pass input{padding-right:70px}
 .lg-form .lg-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:auto;margin:0;padding:8px 10px;background:none;color:inherit;font-size:13px}
 .lg-msg{margin:8px 0 0;text-align:center;font-size:14px;min-height:1em}
+body.locked nav,body.locked .chatfab{display:none!important}body.locked header a,body.locked #bell{visibility:hidden}

@@ -27,10 +27,10 @@ service cloud.firestore {
       }
     }
     match /items/{item} {
-      allow read: if true;
+      allow read: if signedIn();
       allow write: if admin();
       match /lessons/{l} {
-        allow read: if admin() || get(/databases/$(db)/documents/items/$(item)).data.price == 0 || bought(item);
+        allow read: if admin() || (signedIn() && get(/databases/$(db)/documents/items/$(item)).data.price == 0) || bought(item);
         allow write: if admin();
       }
     }
@@ -44,8 +44,8 @@ service cloud.firestore {
       allow create: if admin();
       allow update, delete: if admin();
     }
-    match /questions/{q} { allow read: if true; allow write: if admin(); }
-    match /notices/{n} { allow read: if true; allow write: if admin(); }
+    match /questions/{q} { allow read: if signedIn(); allow write: if admin(); }
+    match /notices/{n} { allow read: if signedIn(); allow write: if admin(); }
     match /doubts/{d} {
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
       allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);

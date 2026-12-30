@@ -160,11 +160,14 @@ async function shop(type, title) {
   return [h2(title), ...(items.length ? items.map(i => card(el('h3', { textContent: i.title }), p(i.price ? '₹' + i.price : 'Free'), el('a', { className: 'btn', textContent: 'View', href: '#item/' + i.id }))) : [p('Coming soon')])];
 }
 
-let turn = 0;
+let turn = 0, authKnown = false;
 async function render() {
   const mineTurn = ++turn;
   let [name, id] = location.hash.slice(1).split('/');
   if (!pages[name]) name = 'home';
+  document.body.classList.toggle('locked', ready && !user);
+  if (ready && !authKnown) return app.replaceChildren(p('Loading...'));
+  if (ready && !user) name = 'me';
   let out;
   if (!ready && ['item', 'doubt', 'me', 'admin'].includes(name)) out = [card(p('Setup pending: add Firebase details in config.js'))];
   else try { out = await pages[name](id); } catch (e) { out = [card(p('Could not load: ' + (e.code || e.message)))]; }
@@ -178,7 +181,7 @@ if (ready) {
   A = a; F = f;
   const fb = core.initializeApp(C.firebase); auth = A.getAuth(fb); db = F.getFirestore(fb);
   A.onAuthStateChanged(auth, async u => {
-    user = u; isAdmin = false;
+    user = u; isAdmin = false; authKnown = true;
     if (u) try { isAdmin = (await F.getDoc(F.doc(db, 'admins', u.uid))).exists(); } catch (e) {}
     render();
   });
