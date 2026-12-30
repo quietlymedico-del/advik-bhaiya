@@ -91,7 +91,7 @@
     out.push(wb, week);
 
     var zone = make('div', 'zone');
-    [['🎓', 'My Batches', '#me'], ['📚', 'Library', '#notes'], ['📝', 'Practice', '#test'],
+    [['🎓', 'My Batches', '#my'], ['📚', 'Library', '#notes'], ['📝', 'Practice', '#test'],
      ['❓', 'My Doubts', '#doubt'], ['▶️', 'Demo Class', demo], ['💬', 'Help', help]
     ].forEach(function (z) { zone.append(tile(z)); });
     out.push(make('h2', '', 'My Study Zone'), zone, toggle(zone, 'open'));

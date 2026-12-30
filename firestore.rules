@@ -8,6 +8,7 @@ service cloud.firestore {
         && exists(/databases/$(db)/documents/orders/$(request.auth.uid + '_' + item))
         && get(/databases/$(db)/documents/orders/$(request.auth.uid + '_' + item)).data.status == 'approved';
     }
+    match /users/{uid} { allow read, write: if signedIn() && request.auth.uid == uid; }
     match /admins/{uid} { allow read: if signedIn() && request.auth.uid == uid; }
     match /items/{item} {
       allow read: if true;

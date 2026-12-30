@@ -151,6 +151,8 @@ const pages = {
   }
 };
 
+window.extendPages?.(pages, { el, card, p, h2, input, btn, C, list, mine, render, get user() { return user; }, get isAdmin() { return isAdmin; }, get db() { return db; }, get F() { return F; } });
+
 async function shop(type, title) {
   if (!ready) return [h2(title), card(p('Setup pending'))];
   const items = (await list('items')).filter(i => i.type === type);
