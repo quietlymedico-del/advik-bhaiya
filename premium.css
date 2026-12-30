@@ -24,3 +24,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #D9A441;border-color:t
 [data-theme=dark] :is(input,select,textarea){background:#181B24;border-color:#2C303D}
 [data-theme=dark] .drawer .ico{background:#252A3A;color:#F5C451}
 [data-theme=dark] .drawer .out{color:#F87171}
+.av.big{width:104px;height:104px;font-size:40px;border:3px solid #F5C451}
+.pbtns{margin-top:12px}
+.phead .pbtns button{background:rgba(255,255,255,.14);color:#fff;padding:9px 14px;margin:0 4px;box-shadow:none}
+[hidden]{display:none!important}

@@ -49,21 +49,62 @@ window.extendPages = function (pages, x) {
     })];
   };
 
+  function face(box, photo, name) {
+    if (photo && /^data:image\//.test(photo)) box.replaceChildren(el('img', { src: photo, alt: 'Profile photo', style: 'width:100%;height:100%;border-radius:50%;object-fit:cover' }));
+    else box.replaceChildren(name.charAt(0).toUpperCase());
+  }
+  function shrink(file) {
+    return new Promise(function (done, fail) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var c = document.createElement('canvas'), m = Math.min(img.width, img.height);
+        c.width = c.height = 256;
+        c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 256, 256);
+        URL.revokeObjectURL(url);
+        done(c.toDataURL('image/jpeg', 0.8));
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); fail(new Error('Ye photo nahi khul payi')); };
+      img.src = url;
+    });
+  }
+  function choose(label, blank, list, saved) {
+    var all = saved && list.indexOf(saved) < 0 ? list.concat(saved) : list;
+    var s = el('select', { ariaLabel: label }, el('option', { value: '', textContent: blank }), ...all.map(function (o) { return el('option', { value: o, textContent: o }); }));
+    s.value = saved || '';
+    return s;
+  }
+  function lab(text, box) { return el('div', {}, el('label', { className: 'lab', textContent: text }), box); }
+
   pages.profile = async function () {
     if (!x.user) return [card(p('Log in to see your profile'), el('a', { className: 'btn', textContent: 'Login', href: '#me' }))];
     var ref = x.F.doc(x.db, 'users', x.user.uid), snap = await x.F.getDoc(ref), v = snap.exists() ? snap.data() : {};
-    var names = [['name', 'Name'], ['cls', 'Class (11, 12 or Dropper)'], ['board', 'Board'], ['state', 'State'], ['city', 'City / District']];
+    var photo = v.photo || '', who = v.name || x.user.displayName || x.user.email;
+    var av = el('div', { className: 'av big' });
+    face(av, photo, who);
+    var file = el('input', { type: 'file', accept: 'image/*', hidden: true });
+    var pickBtn = el('button', { type: 'button', textContent: '📷 Photo badlo', onclick: function () { file.click(); } });
+    var remove = el('button', { type: 'button', textContent: 'Hatao', onclick: function () { photo = ''; face(av, photo, who); } });
+    file.onchange = function () {
+      if (!file.files[0]) return;
+      shrink(file.files[0]).then(function (data) { photo = data; face(av, photo, who); }).catch(function (e) { alert(e.message); });
+    };
+    var name = input('Name'); name.value = v.name || '';
+    var oldCls = /^drop/i.test(v.cls || '') ? 'Dropper' : /11/.test(v.cls || '') ? '11' : /12/.test(v.cls || '') ? '12' : '';
+    var cls = choose('Class', 'Select class', ['11', '12', 'Dropper'], oldCls);
+    var board = choose('Board', 'Select board', ['CBSE', 'ICSE / ISC', 'UP Board', 'Bihar Board', 'MP Board', 'Rajasthan Board', 'Jharkhand Board', 'Maharashtra Board', 'West Bengal Board', 'NIOS', 'Other State Board'], v.board);
+    var medium = choose('Medium', 'Select medium', ['Hindi', 'English'], v.medium);
+    var boardBox = lab('Board', board), mediumBox = lab('Medium', medium);
+    function swap() { boardBox.hidden = cls.value === 'Dropper'; mediumBox.hidden = cls.value !== 'Dropper'; }
+    cls.onchange = swap; swap();
     var place = window.placeFields(v);
-    var boxes = names.map(function (n) { if (place[n[0]]) return place[n[0]]; var b = input(n[1]); b.value = v[n[0]] || ''; return b; });
-    var who = (v.name || x.user.displayName || x.user.email);
-    var fields = [];
-    boxes.forEach(function (b, k) { fields.push(el('label', { className: 'lab', textContent: names[k][1] }), b); });
-    return [h2('My Profile'), el('div', { className: 'phead' }, el('div', { className: 'av', textContent: who.charAt(0).toUpperCase() }), el('b', { textContent: v.name || 'Student' }), el('small', { textContent: x.user.email })), card.apply(null, fields.concat(btn('Save', async function () {
-      var data = {};
-      names.forEach(function (n, k) { data[n[0]] = boxes[k].value.trim(); });
-      await x.F.setDoc(ref, data);
-      alert('Saved');
-    })))];
+    return [h2('My Profile'),
+      el('div', { className: 'phead' }, av, el('b', { textContent: v.name || 'Student' }), el('small', { textContent: x.user.email }), el('div', { className: 'pbtns' }, pickBtn, remove), file),
+      card(lab('Name', name), lab('Class', cls), boardBox, mediumBox, lab('State', place.state), lab('City / District', place.city), btn('Save', async function () {
+        var drop = cls.value === 'Dropper';
+        await x.F.setDoc(ref, { name: name.value.trim(), cls: cls.value, board: drop ? '' : board.value, medium: drop ? medium.value : '', state: place.state.value, city: place.city.value.trim(), photo: photo });
+        alert('Saved');
+        x.render();
+      }))];
   };
 
   var oldAdmin = pages.admin;
@@ -109,7 +150,9 @@ window.extendPages = function (pages, x) {
     };
     var go = function (icon, text, href) { item('a', icon, text, { href: href, onclick: close }); };
     var name = x.user ? (x.user.displayName || x.user.email.split('@')[0]) : 'Student';
-    side.append(el('div', { className: 'phead' }, el('div', { className: 'av', textContent: name.charAt(0).toUpperCase() }),
+    var mini = el('div', { className: 'av', textContent: name.charAt(0).toUpperCase() });
+    if (x.user) x.F.getDoc(x.F.doc(x.db, 'users', x.user.uid)).then(function (d) { if (d.exists()) face(mini, d.data().photo, name); }).catch(function () {});
+    side.append(el('div', { className: 'phead' }, mini,
       el('b', { textContent: 'Hi, ' + name }), el('small', { textContent: x.user ? x.user.email : 'Log in to continue' })));
     var dark = document.documentElement.dataset.theme === 'dark';
     go('user', 'View Profile', '#profile');
