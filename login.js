@@ -173,3 +173,25 @@
     });
   };
 })();
+
+/* ADVIK-EYE: email aur password par Show / Hide */
+(function () {
+  function add() {
+    document.querySelectorAll('.lg-form input[type=password], .lg-form input[type=email], .lg-form input[data-eye]').forEach(function (i) {
+      if (i.parentNode.classList.contains('lg-pass')) return;
+      var isMail = i.type === 'email', box = document.createElement('div'), b = document.createElement('button');
+      i.dataset.eye = '1';
+      var hidden = function () { return isMail ? i.style.webkitTextSecurity === 'disc' : i.type === 'password'; };
+      var label = function () { b.textContent = hidden() ? 'Show' : 'Hide'; };
+      box.className = 'lg-pass'; b.type = 'button'; b.className = 'lg-eye'; label();
+      b.onclick = function () {
+        if (isMail) i.style.webkitTextSecurity = hidden() ? '' : 'disc';
+        else i.type = hidden() ? 'text' : 'password';
+        label();
+      };
+      i.replaceWith(box); box.append(i, b);
+    });
+  }
+  new MutationObserver(add).observe(document.getElementById('app'), { childList: true, subtree: true });
+  add();
+})();
