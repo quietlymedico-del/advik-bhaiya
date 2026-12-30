@@ -21,6 +21,7 @@ const mine = async name => (await F.getDocs(F.query(F.collection(db, name), F.wh
 
 const pages = {
   async home() {
+    if (window.homeView) return window.homeView(ready ? await list('notices') : [], ready ? await list('items') : [], C);
     const out = [card(h2('NEET ki taiyari shuru karein'), p('Video lectures, notes aur tests'), el('a', { className: 'btn', textContent: 'Courses dekhein', href: '#courses' }))];
     if (ready) for (const n of await list('notices')) out.push(card(el('h3', { textContent: 'Notice' }), p(n.text)));
     out.push(card(el('h3', { textContent: 'Hamare Founder' }), p(C.founder || 'Jaankari jald'), p(C.about)));
