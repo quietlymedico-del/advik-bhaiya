@@ -98,19 +98,20 @@ window.extendPages = function (pages, x) {
       shrink(file.files[0]).then(keep).catch(fail);
     };
     var name = input('Name'); name.value = v.name || '';
-    var oldCls = /^drop/i.test(v.cls || '') ? 'Dropper' : /11/.test(v.cls || '') ? '11' : /12/.test(v.cls || '') ? '12' : '';
-    var cls = choose('Class', 'Select class', ['11', '12', 'Dropper'], oldCls);
+    var oldCls = /^drop/i.test(v.cls || '') ? 'Dropper' : (String(v.cls || '').match(/[0-9]+/) || [''])[0];
+    var cls = choose('Class', 'Select class', ['6', '7', '8', '9', '10', '11', '12', 'Dropper'], oldCls);
     var board = choose('Board', 'Select board', ['CBSE', 'ICSE / ISC', 'UP Board', 'Bihar Board', 'MP Board', 'Rajasthan Board', 'Jharkhand Board', 'Maharashtra Board', 'West Bengal Board', 'NIOS', 'Other State Board'], v.board);
     var medium = choose('Medium', 'Select medium', ['Hindi', 'English'], v.medium);
     var boardBox = lab('Board', board), mediumBox = lab('Medium', medium);
-    function swap() { boardBox.hidden = cls.value === 'Dropper'; mediumBox.hidden = cls.value !== 'Dropper'; }
+    cls.options[cls.options.length - 1].textContent = 'NEET Dropper';
+    function swap() { boardBox.hidden = cls.value === 'Dropper'; }
     cls.onchange = swap; swap();
     var place = window.placeFields(v);
     return [h2('My Profile'),
       el('div', { className: 'phead' }, el('div', { className: 'pwrap' }, av, cam), sheet, el('b', { textContent: v.name || 'Student' }), el('small', { textContent: x.user.email }), file),
       card(lab('Name', name), lab('Class', cls), boardBox, mediumBox, lab('State', place.state), lab('City / District', place.city), btn('Save', async function () {
         var drop = cls.value === 'Dropper';
-        await x.F.setDoc(ref, { name: name.value.trim(), cls: cls.value, board: drop ? '' : board.value, medium: drop ? medium.value : '', state: place.state.value, city: place.city.value.trim(), photo: photo }, { merge: true });
+        await x.F.setDoc(ref, { name: name.value.trim(), cls: cls.value, board: drop ? '' : board.value, medium: medium.value, state: place.state.value, city: place.city.value.trim(), photo: photo }, { merge: true });
         alert('Saved');
         x.render();
       }))];

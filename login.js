@@ -67,11 +67,14 @@
     }
     function details(v) {
       var name = input('Poora naam', 'text', v.name), phone = input('10 digit mobile number', 'tel', v.phone);
-      var cls = pick('Class chuno', ['11', '12', 'Dropper'], v.cls), medium = pick('Medium chuno', ['Hindi', 'English'], v.medium);
+      var cls = pick('Class chuno', ['6', '7', '8', '9', '10', '11', '12', 'Dropper'], v.cls), medium = pick('Medium chuno', ['Hindi', 'English'], v.medium);
       var board = pick('Board chuno', ['CBSE', 'ICSE / ISC', 'UP Board', 'Bihar Board', 'MP Board', 'Rajasthan Board', 'Jharkhand Board', 'Maharashtra Board', 'West Bengal Board', 'NIOS', 'Other State Board'], v.board);
       var place = window.placeFields(v);
+      cls.options[cls.options.length - 1].textContent = 'NEET Dropper';
+      cls.onchange = function () { var drop = cls.value === 'Dropper'; board.style.display = drop ? 'none' : ''; board.required = !drop; };
+      cls.onchange();
       return { nodes: [name, phone, cls, board, medium, place.state, place.city], read: function () {
-        var d = { name: name.value.trim(), phone: phone.value.replace(/\D/g, '').slice(-10), cls: cls.value, board: board.value, medium: medium.value, state: place.state.value, city: place.city.value.trim() };
+        var d = { name: name.value.trim(), phone: phone.value.replace(/\D/g, '').slice(-10), cls: cls.value, board: cls.value === 'Dropper' ? '' : board.value, medium: medium.value, state: place.state.value, city: place.city.value.trim() };
         return d.name && /^[6-9]\d{9}$/.test(d.phone) && d.state && d.city ? d : null;
       } };
     }

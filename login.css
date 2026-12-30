@@ -32,3 +32,4 @@
 .lg-day small{display:block;color:#F5C451;font-size:12px;margin-bottom:6px}
 .lg-day b{font:700 17px/1.5 Montserrat,system-ui,sans-serif}
 body.locked header,body.locked nav,body.locked .chatfab{display:none!important}
+body.locked .pfoot{display:none!important}
