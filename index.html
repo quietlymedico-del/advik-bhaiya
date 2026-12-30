@@ -1,26 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="hi-Latn">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>
-(function () {
-  var mq = matchMedia('(prefers-color-scheme: dark)');
-  window.getTheme = function () { try { return localStorage.getItem('theme') || 'system'; } catch (e) { return window.pickedTheme || 'system'; } };
-  function apply() {
-    var t = window.getTheme();
-    document.documentElement.dataset.theme = t === 'dark' || (t === 'system' && mq.matches) ? 'dark' : 'light';
-  }
-  window.setTheme = function (t) { window.pickedTheme = t; try { localStorage.setItem('theme', t); } catch (e) {} apply(); };
-  mq.addEventListener('change', apply);
-  apply();
-})();
-</script>
 <title>Advik Bhaiya 2.0</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#0B1E4B">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#fff;color:#14213D;font-family:system-ui,sans-serif}
@@ -63,59 +49,15 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid 
 nav a{flex:1;text-align:center;padding:8px 0 12px;color:#8A8F98;text-decoration:none;font-weight:600;font-size:12px;border-top:3px solid transparent}
 nav i{display:block;font-style:normal;font-size:20px;margin-bottom:3px;filter:grayscale(1)}
 nav a.on{color:#111;border-top-color:#111}nav a.on i{filter:none}
-body{-webkit-font-smoothing:antialiased;letter-spacing:.1px}
-header svg{width:24px;height:24px;display:block}
-.batch{margin-bottom:0;padding:14px 18px 22px;border-radius:0 0 22px 22px}
-.batch b{font-size:20px}
-.grid i,.zone i{filter:none}
-.grid svg{width:28px;height:28px}
-.grid i{width:58px;height:58px;border-radius:18px}
-.zone i{color:#4F46E5}.zone svg{width:28px;height:28px}
-.zone a{font-weight:600;font-size:13px}
-h2{font-size:17px;font-weight:700}
-nav svg{width:22px;height:22px}
-nav i{filter:none}
-.founder{display:block;width:170px;height:170px;border-radius:50%;object-fit:cover;margin:4px auto 14px}
-.fcard{margin-top:28px;padding:28px 20px;border-radius:22px;text-align:center;color:#fff;background:linear-gradient(160deg,#0B1E4B,#132F73);font-family:Montserrat,system-ui,sans-serif;box-shadow:0 10px 28px rgba(11,30,75,.28)}
-.fcard small{display:block;color:#F5C451;font-weight:800;font-size:12px;letter-spacing:3px}
-.fcard img{display:block;width:168px;height:168px;object-fit:cover;border-radius:50%;margin:18px auto;border:3px solid #F5C451;box-shadow:0 0 0 7px rgba(245,196,81,.16)}
-.fcard h3{font-size:27px;font-weight:800;margin:0}
-.frole{color:#B9C6EA;font-weight:600;font-size:13px;margin-top:6px}
-.fcard p{font-weight:600;font-size:15px;line-height:1.65;margin:18px 0;padding-top:18px;border-top:1px solid rgba(255,255,255,.16);overflow-wrap:anywhere}
-.ftags{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.ftags span{border:1px solid rgba(245,196,81,.55);border-radius:30px;padding:7px 12px;font-size:12px;font-weight:700}
-.pick{display:flex;align-items:center;gap:10px;background:none;padding:6px 0 0;margin:0;font-size:20px;text-align:left}
-.pick span{font-size:22px}
-.batches{display:none;flex-direction:column;gap:8px;margin-top:10px;padding:14px;border:1px solid #E3E5EC;border-radius:16px}
-.batches.open{display:flex}.batches h4{margin:6px 0 0;font-size:13px;color:#7A8090}.batches p{margin:0;font-size:14px;color:#7A8090}
-.batches a{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px;border:1px solid #E3E5EC;border-radius:12px;color:inherit;text-decoration:none;font-weight:600}
-.batches em{font-style:normal;font-size:11px;font-weight:800;color:#C2410C}
-:root[data-theme=dark]{color-scheme:dark}
-[data-theme=dark] body,[data-theme=dark] nav{background:#0F1117;color:#E8EAF0}
-[data-theme=dark] :is(.card,.event,.zone a,.prod,.batches,.batches a,input,select,textarea){background:#181B24;color:#E8EAF0;border-color:#2C303D}
-[data-theme=dark] :is(.grid a,.zone a,h2){color:#E8EAF0}
-[data-theme=dark] :is(.grid i,button.more,.slogan){background:#20242F;color:#E8EAF0}
-[data-theme=dark] .grid i{color:#E8EAF0}
-[data-theme=dark] :is(.prod p,.event.empty,.slogan){color:#A4AABB}
-[data-theme=dark] button.outline{background:transparent;color:#A5A0FF;border-color:#A5A0FF}
-[data-theme=dark] .buy a.dark{background:#E8EAF0;color:#111}
-[data-theme=dark] .cover{background:#1E3320;color:#BDE8AE}
-[data-theme=dark] a{color:#FDBA74}
-[data-theme=dark] :is(a.btn,.banner,header a,.grid a,.zone a,.batches a){color:#fff}
-[data-theme=dark] a.event{color:#E8EAF0}
-[data-theme=dark] nav{border-color:#2C303D}
-[data-theme=dark] nav a{color:#8A8F98}
-[data-theme=dark] nav a.on{color:#fff;border-top-color:#fff}
-[data-theme=dark] :is(.zone i){color:#A5A0FF}
 </style>
 </head>
 <body>
-<header><a href="#me" aria-label="Account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h13"/></svg></a><img src="icon-192.png" alt="Advik Bhaiya logo" width="36" height="36"><h1>Advik Bhaiya 2.0</h1><button id="bell" aria-label="Updates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg></button></header>
+<header><a href="#me" aria-label="Account">☰</a><img src="icon-192.png" alt="Advik Bhaiya logo" width="36" height="36"><h1>Advik Bhaiya 2.0</h1><button id="bell" aria-label="Updates">🔔</button></header>
 <main id="app"></main>
-<nav><a href="#home"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zv14"/></svg></i>Study</a><a href="#doubt"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg></i>Doubt</a><a href="#courses"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5"/></svg></i>Batches</a><a href="#test"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></i>Test</a><a href="#notes"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6"/></svg></i>Store</a></nav>
+<nav><a href="#home"><i>📖</i>Study</a><a href="#doubt"><i>❓</i>Doubt</a><a href="#courses"><i>🎓</i>Batches</a><a href="#test"><i>⏱️</i>Test</a><a href="#notes"><i>🏪</i>Store</a></nav>
 <script src="config.js"></script>
-<script src="home.js?v=11"></script>
-<script type="module" src="app.js?v=3"></script>
+<script src="home.js?v=4"></script>
+<script type="module" src="app.js?v=2"></script>
 <script src="player.js"></script>
 </body>
 </html>
