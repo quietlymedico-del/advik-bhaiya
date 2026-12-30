@@ -5,11 +5,20 @@ service cloud.firestore {
     function admin() { return signedIn() && exists(/databases/$(db)/documents/admins/$(request.auth.uid)); }
     function bought(item) {
       return signedIn()
+        && !exists(/databases/$(db)/documents/blocked/$(request.auth.uid))
         && exists(/databases/$(db)/documents/orders/$(request.auth.uid + '_' + item))
         && get(/databases/$(db)/documents/orders/$(request.auth.uid + '_' + item)).data.status == 'approved';
     }
     match /users/{uid} { allow read, write: if signedIn() && request.auth.uid == uid; }
     match /admins/{uid} { allow read: if signedIn() && request.auth.uid == uid; }
+    match /students/{uid} {
+      allow read: if admin() || (signedIn() && request.auth.uid == uid);
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
+    match /blocked/{uid} {
+      allow read: if admin() || (signedIn() && request.auth.uid == uid);
+      allow write: if admin();
+    }
     match /chats/{uid} {
       allow read, write: if admin() || (signedIn() && request.auth.uid == uid);
       match /messages/{m} {
@@ -32,6 +41,7 @@ service cloud.firestore {
         && id == request.auth.uid + '_' + request.resource.data.itemId
         && request.resource.data.status == 'pending'
         && request.resource.data.price == get(/databases/$(db)/documents/items/$(request.resource.data.itemId)).data.price;
+      allow create: if admin();
       allow update, delete: if admin();
     }
     match /questions/{q} { allow read: if true; allow write: if admin(); }

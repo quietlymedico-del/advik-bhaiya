@@ -36,8 +36,8 @@
     list.forEach(function (i) {
       var c = make('div', 'prod');
       var buy = make('div', 'buy');
-      buy.append(make('b', '', i.price ? '₹' + i.price : 'Free'), to('#item/' + i.id, 'dark', i.price ? 'Buy Now' : 'View'));
-      c.append(make('div', 'cover', i.title), make('h3', '', i.title), make('p', '', i.desc), buy);
+      buy.append(window.priceTag ? window.priceTag(i) : make('b', '', i.price ? '₹' + i.price : 'Free'), to('#item/' + i.id, 'dark', i.price ? 'Buy Now' : 'View'));
+      c.append(window.cover ? window.cover(i) : make('div', 'cover', i.title), make('h3', '', i.title), make('p', '', i.desc), buy);
       box.append(c);
     });
     return [make('h2', '', title), box];

@@ -21,7 +21,7 @@ window.extendPages = function (pages, x) {
     var dates = [i.start ? 'Starts ' + day(i.start) : '', i.end ? 'Ends ' + day(i.end) : ''].filter(Boolean).join(' • ');
     var price = el('p', {}, el('b', { textContent: i.price ? '₹' + i.price : 'Free' }));
     if (i.price && i.mrp > i.price) price.append(el('s', { textContent: '₹' + i.mrp }), el('span', { className: 'off', textContent: Math.round((1 - i.price / i.mrp) * 100) + '% OFF' }));
-    var c = card(el('div', { className: 'cover', textContent: i.title }), el('h3', { textContent: i.title }), dates ? p(dates) : null, price,
+    var c = card(window.cover ? window.cover(i) : el('div', { className: 'cover', textContent: i.title }), el('h3', { textContent: i.title }), dates ? p(dates) : null, price,
       left(i) < 0 ? el('p', { className: 'bad', textContent: 'Batch expired' }) : null,
       el('a', { className: 'btn', textContent: action, href: '#item/' + i.id }));
     c.classList.add('bc');
