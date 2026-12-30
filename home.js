@@ -116,11 +116,15 @@
     if (!updates.length) out.push(make('div', 'card', 'Abhi koi update nahi'));
     updates.forEach(function (n) { out.push(make('div', 'card', n.text)); });
 
-    var about = make('div', 'card');
-    var photo = make('img', 'founder');
+    var about = make('section', 'fcard');
+    var photo = make('img');
     photo.src = 'founder.jpg';
     photo.alt = C.founder || 'Founder';
-    about.append(make('h3', '', 'Hamare Founder'), photo, make('p', '', C.founder), make('p', '', C.about));
+    var name = (C.founder || 'Advik Bhaiya').split('(')[0].trim();
+    var tags = make('div', 'ftags');
+    ['NEET Class 11 & 12', 'Video Lectures', 'PDF Notes'].forEach(function (t) { tags.append(make('span', '', t)); });
+    about.append(make('small', '', 'MEET OUR FOUNDER'), photo, make('h3', '', name),
+      make('div', 'frole', 'Founder & Teacher · Advik Bhaiya 2.0'), make('p', '', C.about), tags);
     out.push(about, make('div', 'slogan', 'Roz thoda padho, manzil paas aayegi.'));
     return out;
   };
