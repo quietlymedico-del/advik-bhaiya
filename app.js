@@ -21,8 +21,13 @@ const mine = async name => (await F.getDocs(F.query(F.collection(db, name), F.wh
 
 const pages = {
   async home() {
+    let cls = '';
+    if (user) for (const col of ['users', 'students']) {
+      try { cls = (await F.getDoc(F.doc(db, col, user.uid))).data()?.cls || ''; } catch (e) {}
+      if (cls) break;
+    }
     if (window.homeView) return window.homeView(ready ? await list('notices') : [], ready ? await list('items') : [], C,
-      { loggedIn: !!user, orders: user && !isAdmin ? await mine('orders') : [] });
+      { loggedIn: !!user, cls, orders: user && !isAdmin ? await mine('orders') : [] });
     const out = [card(h2('Start your NEET preparation'), p('Video lectures, notes and tests'), el('a', { className: 'btn', textContent: 'View courses', href: '#courses' }))];
     if (ready) for (const n of await list('notices')) out.push(card(el('h3', { textContent: 'Notice' }), p(n.text)));
     out.push(card(el('h3', { textContent: 'Our Founder' }), p(C.founder || 'Details coming soon'), p(C.about)));

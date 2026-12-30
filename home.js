@@ -73,34 +73,41 @@
     var approved = {};
     ((mine && mine.orders) || []).forEach(function (o) { if (o.status === 'approved') approved[o.itemId] = true; });
     var paid = courses.filter(function (i) { return i.price && approved[i.id]; });
-    var freeBatches = courses.filter(function (i) { return !i.price; });
+    // student ki class wale batch; jis batch par class set nahi hai wo sabko dikhta hai
+    var myCls = (mine && mine.cls) || '';
+    var t0 = new Date();
+    var forMe = courses.filter(function (i) {
+      var fits = !i.cls || !myCls || i.cls.split(',').indexOf(myCls) > -1;
+      var over = i.end && new Date(i.end + 'T23:59:59') < t0;
+      return fits && !over && !(i.price && approved[i.id]);
+    });
+    var label = myCls === 'Dropper' ? 'NEET Dropper' : myCls ? 'Class ' + myCls : 'you';
     var saved = '';
     try { saved = localStorage.getItem('batch') || ''; } catch (e) {}
-    var current = paid.concat(freeBatches).filter(function (i) { return i.id === saved; })[0] || paid[0];
-    var pick = make('button', 'pick');
-    pick.setAttribute('aria-expanded', 'false');
-    pick.append(make('b', '', current ? current.title : 'NEET Class 11 & 12'), make('span', '', '▾'));
+    var current = paid.filter(function (i) { return i.id === saved; })[0] || paid[0];
     var menu = make('div', 'batches');
-    function group(title, list, empty) {
-      menu.append(make('h4', '', title));
-      if (!list.length) menu.append(make('p', '', empty));
-      list.forEach(function (i) {
+    if (current) {
+      var pick = make('button', 'pick');
+      pick.setAttribute('aria-expanded', 'false');
+      pick.append(make('b', '', current.title), make('span', '', '▾'));
+      paid.forEach(function (i) {
         var a = to('#item/' + i.id);
-        a.append(make('span', '', i.title), make('em', '', i.price ? 'PAID' : 'FREE'));
+        a.append(make('span', '', i.title));
         a.onclick = function () { try { localStorage.setItem('batch', i.id); } catch (e) {} };
         menu.append(a);
       });
+      pick.onclick = function () { pick.setAttribute('aria-expanded', menu.classList.toggle('open')); };
+      batch.append(make('small', '', 'YOUR BATCH'), pick);
+    } else {
+      batch.append(make('small', '', 'RECOMMENDED BATCHES'), make('b', '', 'For ' + label));
     }
-    group('Paid batches', paid, mine && mine.loggedIn ? 'You have not enrolled in a paid batch yet' : 'Log in to see your paid batches');
-    group('Free batches', freeBatches, 'No free batches yet');
-    pick.onclick = function () { pick.setAttribute('aria-expanded', menu.classList.toggle('open')); };
-    batch.append(make('small', '', 'YOUR BATCH'), pick);
+    var freeForMe = forMe.filter(function (i) { return !i.price; })[0];
 
     var free = items.filter(function (i) { return !i.price; });
     var help = C.whatsapp ? 'https://wa.me/' + C.whatsapp : '#doubt';
     var demo = free.length ? '#item/' + free[0].id : '#courses';
     var grid = make('div', 'grid');
-    [['play', 'All Classes', current || freeBatches[0] ? '#item/' + (current || freeBatches[0]).id : '#courses', '#E8544A'], ['clock', 'All Tests', '#test', '#D9467A'],
+    [['play', 'All Classes', current || freeForMe ? '#item/' + (current || freeForMe).id : '#courses', '#E8544A'], ['clock', 'All Tests', '#test', '#D9467A'],
      ['help', 'My Doubts', '#doubt', '#2F6FE4'], ['file', 'Notes', '#notes', '#5B5FEF'],
      ['star', 'Free Demo', demo, '#B7791F'], ['cap', 'My Batch', '#my', '#2F855A'],
      ['chat', 'Help', help, '#C05621'], ['user', 'Account', '#me', '#4A5568']].forEach(function (t) { grid.append(tile(t)); });
@@ -129,7 +136,11 @@
       return a;
     }
 
-    var out = [batch, menu, grid, toggle(grid, 'open')];
+    var out = [batch];
+    if (current) out.push(menu);
+    else if (forMe.length) out.push(row('Batches for ' + label, forMe)[1]);
+    else out.push(make('div', 'event empty', 'New batches coming soon'));
+    out.push(grid, toggle(grid, 'open'));
 
     var todays = classes.filter(function (c) { return c.day === today; });
     out.push(make('h2', '', 'Today\'s Classes (' + todays.length + ')'));
@@ -156,7 +167,7 @@
 
     var notes = items.filter(function (i) { return i.type === 'notes'; });
     if (notes.length) out.push.apply(out, row('Notes Store', notes));
-    if (courses.length) out.push.apply(out, row('Batches for you', courses));
+    if (current && forMe.length) out.push.apply(out, row('More batches for you', forMe));
 
     // Updates tabhi dikhenge jab admin ne koi notice bheja ho
     var up = make('h2', '', 'Updates (' + updates.length + ')');

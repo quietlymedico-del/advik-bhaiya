@@ -75,21 +75,22 @@
       var sel = pick('Batch / notes chuno', items, function (i) { return i.title; });
       var title = x.input('Name'), desc = x.input('Details'), mrp = x.input('Old price / MRP', 'number'), off = x.input('Discount %', 'number'), price = x.input('Selling price', 'number'), start = x.input('Start date', 'date'), end = x.input('End date', 'date');
       var file = el('input', { type: 'file', accept: 'image/*' }), view = el('div'), thumb = '';
+      var forCls = el('select', { ariaLabel: 'Class' }, ...[['', 'All classes'], ['11', 'Class 11'], ['12', 'Class 12'], ['11,12', 'Class 11 & 12'], ['Dropper', 'NEET Dropper'], ['6', 'Class 6'], ['7', 'Class 7'], ['8', 'Class 8'], ['9', 'Class 9'], ['10', 'Class 10']].map(function (o) { return el('option', { value: o[0], textContent: o[1] }); }));
       var show = function () { view.replaceChildren(...(thumb ? [window.cover({ thumb: thumb, title: title.value })] : [])); };
       sel.onchange = function () {
         var i = items.find(function (a) { return a.id === sel.value; }) || {};
-        title.value = i.title || ''; desc.value = i.desc || ''; price.value = i.price >= 0 ? i.price : ''; mrp.value = i.mrp || ''; start.value = i.start || ''; end.value = i.end || '';
+        forCls.value = i.cls || ''; title.value = i.title || ''; desc.value = i.desc || ''; price.value = i.price >= 0 ? i.price : ''; mrp.value = i.mrp || ''; start.value = i.start || ''; end.value = i.end || '';
         off.value = i.mrp > i.price ? Math.round((1 - i.price / i.mrp) * 100) : '';
         thumb = i.thumb || ''; file.value = ''; show();
       };
       off.oninput = mrp.oninput = function () { if (+mrp.value > 0 && off.value !== '' && +off.value >= 0 && +off.value <= 100) price.value = Math.round(mrp.value * (1 - off.value / 100)); };
       price.oninput = function () { off.value = +mrp.value > +price.value ? Math.round((1 - price.value / mrp.value) * 100) : ''; };
       file.onchange = function () { if (file.files[0]) shrinkWide(file.files[0]).then(function (d) { thumb = d; show(); }).catch(say); };
-      return x.card(el('h3', { textContent: 'Batch: edit, price, discount, thumbnail' }), sel, field('Name', title), field('Details', desc), field('MRP ₹', mrp), field('Discount %', off), field('Selling price ₹ (0 = free)', price), field('Start date', start), field('End date', end), field('Thumbnail (16:9)', file), view,
+      return x.card(el('h3', { textContent: 'Batch: edit, price, discount, thumbnail' }), sel, field('Name', title), field('Details', desc), field('Kis class ke liye', forCls), field('MRP ₹', mrp), field('Discount %', off), field('Selling price ₹ (0 = free)', price), field('Start date', start), field('End date', end), field('Thumbnail (16:9)', file), view,
         button('Thumbnail hatao', async function () { thumb = ''; file.value = ''; show(); }, 'alt'),
         button('Save', async function () {
           if (!sel.value || !title.value.trim() || price.value === '' || +price.value < 0) return alert('Batch, name aur price bharo');
-          await F().updateDoc(ref('items', sel.value), { title: title.value.trim(), desc: desc.value.trim(), price: +price.value, mrp: +mrp.value || 0, start: start.value, end: end.value, thumb: thumb });
+          await F().updateDoc(ref('items', sel.value), { title: title.value.trim(), desc: desc.value.trim(), cls: forCls.value, price: +price.value, mrp: +mrp.value || 0, start: start.value, end: end.value, thumb: thumb });
           alert('Saved'); x.render();
         }),
         button('Batch delete', async function () {
