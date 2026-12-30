@@ -145,10 +145,8 @@
     photo.src = 'founder.jpg';
     photo.alt = C.founder || 'Founder';
     var name = (C.founder || 'Advik Bhaiya').split('(')[0].trim();
-    var tags = make('div', 'ftags');
-    ['NEET Class 11 & 12', 'Video Lectures', 'PDF Notes'].forEach(function (t) { tags.append(make('span', '', t)); });
     about.append(make('small', '', 'MEET OUR FOUNDER'), photo, make('h3', '', name),
-      make('div', 'frole', 'Founder & Teacher · Advik Bhaiya 2.0'), make('div', 'frole', 'Qualification: B.Sc. Graduate'), make('p', '', C.about), tags);
+      make('div', 'frole', 'Founder & Teacher · Advik Bhaiya 2.0'), make('div', 'frole', 'Qualification: B.Sc. Graduate'), make('p', '', C.about));
     out.push(about, make('div', 'slogan', 'Roz thoda padho, manzil paas aayegi.'));
     return out;
   };
