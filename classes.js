@@ -67,10 +67,13 @@
     var ok = /^https:\/\//.test(l.url), src = ok && window.embedUrl ? window.embedUrl(l.url) : null;
     var yt = src && src.match(/youtube\.com\/embed\/([\w-]{11})/);
     var top = make('div', 'lt'), th = make('div', 'th', video ? '▶' : '📄'), tx = make('div', 'tx');
-    if (video && yt) {
+    if (video) {
+      var teacher = (window.teachers || {})[l.subject], own = /^data:image\//.test(teacher || '');
       var img = make('img');
-      img.src = 'https://i.ytimg.com/vi/' + yt[1] + '/mqdefault.jpg';
-      img.alt = '';
+      img.src = own ? teacher : 'founder-thumb.png';
+      img.alt = own ? 'Teacher' : 'Founder';
+      th.style.background = '#D9DCE3';
+      if (!own) img.style.cssText = 'object-fit:cover;padding:6px;border-radius:50%';
       th.replaceChildren(img, make('i', '', '▶'));
     }
     var names = { lecture: 'Lecture', notes: 'Notes', dpp: 'DPP', material: 'Study Material', book: 'Digital Book' };

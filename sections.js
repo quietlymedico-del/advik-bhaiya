@@ -107,6 +107,43 @@ window.extendPages = function (pages, x) {
       }))];
   };
 
+  var oldItem = pages.item;
+  pages.item = async function (id) {
+    var snap = await x.F.getDoc(x.F.doc(x.db, 'items', id));
+    window.teachers = (snap.exists() && snap.data().teachers) || {};
+    return oldItem.call(pages, id);
+  };
+
+  function teacherCard(all) {
+    var batch = choose('Batch', 'Select batch', [], '');
+    all.forEach(function (i) { batch.append(el('option', { value: i.id, textContent: i.title })); });
+    var subject = el('select', { ariaLabel: 'Subject' });
+    var file = el('input', { type: 'file', accept: 'image/*' });
+    async function fill() {
+      var lessons = batch.value ? await x.list('items', batch.value, 'lessons') : [];
+      var names = Array.from(new Set(lessons.map(function (l) { return l.subject; }).filter(Boolean)));
+      subject.replaceChildren(el('option', { value: '', textContent: names.length ? 'Select subject' : 'Pehle subject wale lecture jodo' }),
+        ...names.map(function (n) { return el('option', { value: n, textContent: n }); }));
+    }
+    batch.onchange = fill; fill();
+    async function store(photo) {
+      var ref = x.F.doc(x.db, 'items', batch.value), snap = await x.F.getDoc(ref);
+      var map = Object.assign({}, snap.data().teachers);
+      if (photo) map[subject.value] = photo; else delete map[subject.value];
+      await x.F.updateDoc(ref, { teachers: map });
+      alert('Saved');
+    }
+    return card(el('h3', { textContent: 'Teacher photo (subject ke hisaab se)' }), batch, subject, file,
+      btn('Save photo', async function () {
+        if (!subject.value || !file.files[0]) return alert('Batch, subject aur photo chuno');
+        await store(await shrink(file.files[0]));
+      }),
+      btn('Photo hatao', async function () {
+        if (!subject.value) return alert('Batch aur subject chuno');
+        await store('');
+      }, 'alt'));
+  }
+
   var oldAdmin = pages.admin;
   pages.admin = async function () {
     var out = await oldAdmin();
@@ -116,6 +153,7 @@ window.extendPages = function (pages, x) {
     var mrp = input('Old price / MRP (optional)', 'number'), start = input('Start date', 'date'), end = input('End date', 'date');
     function fill() { var i = all.find(function (a) { return a.id === sel.value; }) || {}; mrp.value = i.mrp || ''; start.value = i.start || ''; end.value = i.end || ''; }
     sel.onchange = fill; fill();
+    out.splice(2, 0, teacherCard(all));
     out.splice(1, 0, card(el('h3', { textContent: 'Batch MRP and dates' }), sel, mrp, el('small', { textContent: 'Start date' }), start, el('small', { textContent: 'End date' }), end, btn('Save', async function () {
       if (!sel.value) return;
       await x.F.updateDoc(x.F.doc(x.db, 'items', sel.value), { mrp: +mrp.value || 0, start: start.value, end: end.value });
