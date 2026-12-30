@@ -152,7 +152,7 @@ const pages = {
   }
 };
 
-window.extendPages?.(pages, { el, card, p, h2, input, btn, C, list, mine, render, get user() { return user; }, get isAdmin() { return isAdmin; }, get db() { return db; }, get F() { return F; }, get A() { return A; }, get auth() { return auth; }, logout: () => A.signOut(auth) });
+window.extendPages?.(pages, { el, card, p, h2, input, btn, C, list, mine, render, get user() { return user; }, get isAdmin() { return isAdmin; }, get db() { return db; }, get F() { return F; }, get A() { return A; }, get auth() { return auth; }, done() { registered = true; if (location.hash === '#home') render(); else location.hash = '#home'; }, logout: () => A.signOut(auth) });
 
 async function shop(type, title) {
   if (!ready) return [h2(title), card(p('Setup pending'))];
@@ -160,14 +160,16 @@ async function shop(type, title) {
   return [h2(title), ...(items.length ? items.map(i => card(el('h3', { textContent: i.title }), p(i.price ? '₹' + i.price : 'Free'), el('a', { className: 'btn', textContent: 'View', href: '#item/' + i.id }))) : [p('Coming soon')])];
 }
 
-let turn = 0, authKnown = false;
+let turn = 0, authKnown = false, registered = false;
 async function render() {
   const mineTurn = ++turn;
   let [name, id] = location.hash.slice(1).split('/');
   if (!pages[name]) name = 'home';
-  document.body.classList.toggle('locked', ready && !user);
+  document.body.classList.toggle('locked', ready && (!user || !registered));
   if (ready && !authKnown) return app.replaceChildren(p('Loading...'));
   if (ready && !user) name = 'me';
+  else if (ready && !registered) name = 'register';
+  else if (name === 'register') name = 'home';
   let out;
   if (!ready && ['item', 'doubt', 'me', 'admin'].includes(name)) out = [card(p('Setup pending: add Firebase details in config.js'))];
   else try { out = await pages[name](id); } catch (e) { out = [card(p('Could not load: ' + (e.code || e.message)))]; }
@@ -181,8 +183,10 @@ if (ready) {
   A = a; F = f;
   const fb = core.initializeApp(C.firebase); auth = A.getAuth(fb); db = F.getFirestore(fb);
   A.onAuthStateChanged(auth, async u => {
-    user = u; isAdmin = false; authKnown = true;
+    user = u; isAdmin = false; authKnown = false; registered = false;
     if (u) try { isAdmin = (await F.getDoc(F.doc(db, 'admins', u.uid))).exists(); } catch (e) {}
+    if (u) try { const s = await F.getDoc(F.doc(db, 'students', u.uid)); registered = isAdmin || !!s.data()?.registered; } catch (e) { registered = true; }
+    authKnown = true;
     render();
   });
 }

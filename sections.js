@@ -110,7 +110,7 @@ window.extendPages = function (pages, x) {
       el('div', { className: 'phead' }, el('div', { className: 'pwrap' }, av, cam), sheet, el('b', { textContent: v.name || 'Student' }), el('small', { textContent: x.user.email }), file),
       card(lab('Name', name), lab('Class', cls), boardBox, mediumBox, lab('State', place.state), lab('City / District', place.city), btn('Save', async function () {
         var drop = cls.value === 'Dropper';
-        await x.F.setDoc(ref, { name: name.value.trim(), cls: cls.value, board: drop ? '' : board.value, medium: drop ? medium.value : '', state: place.state.value, city: place.city.value.trim(), photo: photo });
+        await x.F.setDoc(ref, { name: name.value.trim(), cls: cls.value, board: drop ? '' : board.value, medium: drop ? medium.value : '', state: place.state.value, city: place.city.value.trim(), photo: photo }, { merge: true });
         alert('Saved');
         x.render();
       }))];

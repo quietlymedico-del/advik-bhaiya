@@ -130,7 +130,7 @@
 
     function studentsCard(items, orders, students, blocked) {
       var map = {};
-      students.forEach(function (s) { map[s.id] = { id: s.id, email: s.email, name: s.name }; });
+      students.forEach(function (s) { map[s.id] = s; });
       orders.forEach(function (o) { if (!map[o.uid]) map[o.uid] = { id: o.uid, email: o.email }; });
       var all = Object.values(map), banned = {};
       blocked.forEach(function (b) { banned[b.id] = true; });
@@ -142,6 +142,7 @@
         var mine = orders.filter(function (o) { return o.uid === s.id && o.status === 'approved'; });
         var give = pick('Access dene ke liye batch', items, function (i) { return i.title + ' (₹' + i.price + ')'; });
         return el('details', { className: 'row' }, el('summary', { textContent: (s.name || s.email) + (banned[s.id] ? ' (blocked)' : '') + ' · ' + mine.length + ' course' }), x.p(s.email),
+          s.phone ? x.p(['Mobile: ' + s.phone, 'Class: ' + s.cls, s.board, s.medium, s.city, s.state].filter(Boolean).join(', ')) : null,
           ...mine.map(function (o) {
             var same = items.filter(function (i) { return i.id !== o.itemId && i.price === o.price && !mine.some(function (m) { return m.itemId === i.id; }); });
             var to = pick(same.length ? 'Same price wale course me badlo' : 'Same price ka doosra course nahi', same, function (i) { return i.title; });
@@ -170,7 +171,7 @@
       }
       function draw() {
         var q = search.value.toLowerCase();
-        var list = all.filter(function (s) { return ((s.name || '') + ' ' + (s.email || '')).toLowerCase().includes(q); }).slice(0, 30);
+        var list = all.filter(function (s) { return ((s.name || '') + ' ' + (s.email || '') + ' ' + (s.phone || '')).toLowerCase().includes(q); }).slice(0, 30);
         box.replaceChildren(...(list.length ? list.map(row) : [x.p('Koi student nahi mila')]));
       }
       search.oninput = draw; draw();

@@ -81,7 +81,14 @@
 
       form = el('form', { className: 'lg-form', onsubmit: function (e) {
         e.preventDefault();
-        run(async function () { await x.A.signInWithEmailAndPassword(x.auth, email.value.trim(), pass.value); });
+        run(async function () { var m = email.value.trim();
+          try { await x.A.signInWithEmailAndPassword(x.auth, m, pass.value); }
+          catch (err) {
+            if (err.code !== 'auth/invalid-credential' && err.code !== 'auth/user-not-found') throw err;
+            try { await x.A.createUserWithEmailAndPassword(x.auth, m, pass.value); }
+            catch (e2) { if (e2.code === 'auth/email-already-in-use') return 'Password galat hai. Google se bana account ho to Continue with Google dabao.'; throw e2; }
+          }
+        });
       } },
         button('Continue with Google', 'lg-google', function () { run(async function () { await x.A.signInWithPopup(x.auth, new x.A.GoogleAuthProvider()); }); }),
         el('div', { className: 'lg-or', textContent: 'ya email se' }),
@@ -90,16 +97,42 @@
           if (!email.value.trim() || !email.checkValidity()) { msg.textContent = 'Pehle apna email likho.'; email.focus(); return; }
           run(async function () { await x.A.sendPasswordResetEmail(x.auth, email.value.trim()); return 'Reset link email par bhej diya. Spam bhi check karo.'; });
         }),
-        button('Log in', 'lg-main', null, 'submit'),
-        button('Create new account', 'lg-new', function () {
-          if (!form.reportValidity()) return;
-          run(async function () { await x.A.createUserWithEmailAndPassword(x.auth, email.value.trim(), pass.value); });
-        }),
+        button('Continue', 'lg-main', null, 'submit'),
+        el('p', { className: 'lg-note', textContent: 'Naye ho? Email aur naya password likhkar Continue dabao.' }),
         msg);
 
       return [el('div', { className: 'lg-brand' }, el('img', { src: 'icon-512.png', alt: 'Advik Bhaiya logo' }),
         el('h2', { textContent: 'Advik Bhaiya 2.0' }), el('p', { textContent: 'NEET ki taiyari, roz ek kadam' })),
         motivation(), form, themeCard()];
+    };
+
+    // Pehli baar aane wale student ki details
+    pages.register = async function () {
+      var uid = x.user.uid, snap = await x.F.getDoc(x.F.doc(x.db, 'users', uid)), v = snap.exists() ? snap.data() : {};
+      var field = function (ph, type, val) { return el('input', { type: type, placeholder: ph, ariaLabel: ph, value: val || '', required: true }); };
+      var pick = function (ph, list, val) {
+        var s = el('select', { ariaLabel: ph, required: true }, el('option', { value: '', textContent: ph }), ...list.map(function (o) { return el('option', { value: o, textContent: o }); }));
+        s.value = val || ''; return s;
+      };
+      var name = field('Poora naam', 'text', v.name || x.user.displayName), phone = field('10 digit mobile number', 'tel', v.phone);
+      var cls = pick('Class chuno', ['11', '12', 'Dropper'], v.cls), medium = pick('Medium chuno', ['Hindi', 'English'], v.medium);
+      var board = pick('Board chuno', ['CBSE', 'ICSE / ISC', 'UP Board', 'Bihar Board', 'MP Board', 'Rajasthan Board', 'Jharkhand Board', 'Maharashtra Board', 'West Bengal Board', 'NIOS', 'Other State Board'], v.board);
+      var place = window.placeFields(v), msg = el('p', { className: 'lg-msg', role: 'status' });
+      var go = el('button', { type: 'submit', className: 'lg-main', textContent: 'Register karo' });
+      var form = el('form', { className: 'lg-form', onsubmit: async function (e) {
+        e.preventDefault();
+        var d = { name: name.value.trim(), phone: phone.value.replace(/\D/g, '').slice(-10), cls: cls.value, board: board.value, medium: medium.value, state: place.state.value, city: place.city.value.trim() };
+        if (!d.name || !/^[6-9]\d{9}$/.test(d.phone) || !d.state || !d.city) { msg.textContent = 'Naam, sahi mobile number, state aur city bharo.'; return; }
+        go.disabled = true; msg.textContent = 'Save ho raha hai...';
+        try {
+          await x.F.setDoc(x.F.doc(x.db, 'users', uid), d, { merge: true });
+          await x.F.setDoc(x.F.doc(x.db, 'students', uid), Object.assign({ email: x.user.email, registered: true, at: Date.now() }, d), { merge: true });
+          x.done();
+        } catch (err) { msg.textContent = 'Save nahi hua: ' + (err.code || err.message); go.disabled = false; }
+      } }, name, phone, cls, board, medium, place.state, place.city, go, msg,
+        el('button', { type: 'button', className: 'lg-link', textContent: 'Galat email? Logout', onclick: function () { x.logout(); } }));
+      return [el('div', { className: 'lg-brand' }, el('img', { src: 'icon-512.png', alt: 'Advik Bhaiya logo' }),
+        el('h2', { textContent: 'Apni details bharo' }), el('p', { textContent: x.user.email })), form];
     };
 
     // Raat 12 baje ke baad app dobara khole to nayi motivation
