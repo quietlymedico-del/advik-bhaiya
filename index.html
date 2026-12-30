@@ -7,6 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#0B1E4B">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#fff;color:#14213D;font-family:system-ui,sans-serif}
@@ -62,6 +63,14 @@ h2{font-size:17px;font-weight:700}
 nav svg{width:22px;height:22px}
 nav i{filter:none}
 .founder{display:block;width:170px;height:170px;border-radius:50%;object-fit:cover;margin:4px auto 14px}
+.fcard{margin-top:28px;padding:28px 20px;border-radius:22px;text-align:center;color:#fff;background:linear-gradient(160deg,#0B1E4B,#132F73);font-family:Montserrat,system-ui,sans-serif;box-shadow:0 10px 28px rgba(11,30,75,.28)}
+.fcard small{display:block;color:#F5C451;font-weight:800;font-size:12px;letter-spacing:3px}
+.fcard img{display:block;width:168px;height:168px;object-fit:cover;border-radius:50%;margin:18px auto;border:3px solid #F5C451;box-shadow:0 0 0 7px rgba(245,196,81,.16)}
+.fcard h3{font-size:27px;font-weight:800;margin:0}
+.frole{color:#B9C6EA;font-weight:600;font-size:13px;margin-top:6px}
+.fcard p{font-weight:600;font-size:15px;line-height:1.65;margin:18px 0;padding-top:18px;border-top:1px solid rgba(255,255,255,.16);overflow-wrap:anywhere}
+.ftags{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.ftags span{border:1px solid rgba(245,196,81,.55);border-radius:30px;padding:7px 12px;font-size:12px;font-weight:700}
 </style>
 </head>
 <body>
@@ -69,7 +78,7 @@ nav i{filter:none}
 <main id="app"></main>
 <nav><a href="#home"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zv14"/></svg></i>Study</a><a href="#doubt"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg></i>Doubt</a><a href="#courses"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5"/></svg></i>Batches</a><a href="#test"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></i>Test</a><a href="#notes"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6"/></svg></i>Store</a></nav>
 <script src="config.js"></script>
-<script src="home.js?v=6"></script>
+<script src="home.js?v=7"></script>
 <script type="module" src="app.js?v=2"></script>
 <script src="player.js"></script>
 </body>
