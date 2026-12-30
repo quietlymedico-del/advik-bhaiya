@@ -36,49 +36,24 @@
     list.forEach(function (i) {
       var c = make('div', 'prod');
       var buy = make('div', 'buy');
-      buy.append(make('b', '', i.price ? '₹' + i.price : 'Free'), to('#item/' + i.id, 'dark', i.price ? 'Buy Now' : 'View'));
+      buy.append(make('b', '', i.price ? '₹' + i.price : 'Free'), to('#item/' + i.id, 'dark', i.price ? 'Buy Now' : 'Dekhein'));
       c.append(make('div', 'cover', i.title), make('h3', '', i.title), make('p', '', i.desc), buy);
       box.append(c);
     });
     return [make('h2', '', title), box];
   }
 
-  window.homeView = function (notices, items, C, mine) {
+  window.homeView = function (notices, items, C) {
     var batch = make('div', 'batch');
-    var courses = items.filter(function (i) { return i.type === 'course'; });
-    var approved = {};
-    ((mine && mine.orders) || []).forEach(function (o) { if (o.status === 'approved') approved[o.itemId] = true; });
-    var paid = courses.filter(function (i) { return i.price && approved[i.id]; });
-    var freeBatches = courses.filter(function (i) { return !i.price; });
-    var saved = '';
-    try { saved = localStorage.getItem('batch') || ''; } catch (e) {}
-    var current = paid.concat(freeBatches).filter(function (i) { return i.id === saved; })[0] || paid[0];
-    var pick = make('button', 'pick');
-    pick.setAttribute('aria-expanded', 'false');
-    pick.append(make('b', '', current ? current.title : 'NEET Class 11 & 12'), make('span', '', '▾'));
-    var menu = make('div', 'batches');
-    function group(title, list, empty) {
-      menu.append(make('h4', '', title));
-      if (!list.length) menu.append(make('p', '', empty));
-      list.forEach(function (i) {
-        var a = to('#item/' + i.id);
-        a.append(make('span', '', i.title), make('em', '', i.price ? 'PAID' : 'FREE'));
-        a.onclick = function () { try { localStorage.setItem('batch', i.id); } catch (e) {} };
-        menu.append(a);
-      });
-    }
-    group('Paid batches', paid, mine && mine.loggedIn ? 'You have not enrolled in a paid batch yet' : 'Log in to see your paid batches');
-    group('Free batches', freeBatches, 'No free batches yet');
-    pick.onclick = function () { pick.setAttribute('aria-expanded', menu.classList.toggle('open')); };
-    batch.append(make('small', '', 'YOUR BATCH'), pick);
+    batch.append(make('small', '', 'AAPKA BATCH'), make('b', '', 'NEET Class 11 aur 12'));
 
     var free = items.filter(function (i) { return !i.price; });
     var help = C.whatsapp ? 'https://wa.me/' + C.whatsapp : '#doubt';
     var demo = free.length ? '#item/' + free[0].id : '#courses';
     var grid = make('div', 'grid');
-    [['play', 'All Classes', current || freeBatches[0] ? '#item/' + (current || freeBatches[0]).id : '#courses', '#E8544A'], ['clock', 'All Tests', '#test', '#D9467A'],
+    [['play', 'All Classes', '#courses', '#E8544A'], ['clock', 'All Tests', '#test', '#D9467A'],
      ['help', 'My Doubts', '#doubt', '#2F6FE4'], ['file', 'Notes', '#notes', '#5B5FEF'],
-     ['star', 'Free Demo', demo, '#B7791F'], ['cap', 'My Batch', '#my', '#2F855A'],
+     ['star', 'Free Demo', demo, '#B7791F'], ['cap', 'Mera Batch', '#me', '#2F855A'],
      ['chat', 'Help', help, '#C05621'], ['user', 'Account', '#me', '#4A5568']].forEach(function (t) { grid.append(tile(t)); });
 
     var now = new Date();
@@ -105,48 +80,47 @@
       return a;
     }
 
-    var out = [batch, menu, grid, toggle(grid, 'open')];
+    var out = [batch, grid, toggle(grid, 'open')];
 
     var todays = classes.filter(function (c) { return c.day === today; });
-    out.push(make('h2', '', 'Today\'s Classes (' + todays.length + ')'));
-    if (!todays.length) out.push(make('div', 'event empty', 'No class scheduled for today'));
+    out.push(make('h2', '', 'Aaj ki Classes (' + todays.length + ')'));
+    if (!todays.length) out.push(make('div', 'event empty', 'Aaj koi class schedule nahi hai'));
     todays.forEach(function (c) { out.push(event(c)); });
 
     var week = make('div', 'week');
     var later = classes.filter(function (c) { return c.day > today; });
     later.forEach(function (c) { week.append(event(c)); });
-    if (!later.length) week.append(make('div', 'event empty', 'Upcoming classes will appear soon'));
+    if (!later.length) week.append(make('div', 'event empty', 'Aage ki class jald aayegi'));
     var wb = make('button', 'outline', 'View Weekly Schedule');
     wb.onclick = function () { week.classList.toggle('open'); };
     out.push(wb, week);
 
     var zone = make('div', 'zone');
-    [['cap', 'My Batches', '#my'], ['book', 'Library', '#notes'], ['pen', 'Practice', '#test'],
+    [['cap', 'My Batches', '#me'], ['book', 'Library', '#notes'], ['pen', 'Practice', '#test'],
      ['help', 'My Doubts', '#doubt'], ['play', 'Demo Class', demo], ['chat', 'Help', help]
     ].forEach(function (z) { zone.append(tile(z)); });
     out.push(make('h2', '', 'My Study Zone'), zone, toggle(zone, 'open'));
 
     var banner = to('#courses', 'banner');
-    banner.append(make('small', '', 'ADVIK BHAIYA 2.0'), make('b', '', 'Start your NEET preparation'), make('span', '', 'View batches →'));
+    banner.append(make('small', '', 'ADVIK BHAIYA 2.0'), make('b', '', 'NEET ki taiyari shuru karein'), make('span', '', 'Batches dekhein →'));
     out.push(banner);
 
     var notes = items.filter(function (i) { return i.type === 'notes'; });
+    var courses = items.filter(function (i) { return i.type === 'course'; });
     if (notes.length) out.push.apply(out, row('Notes Store', notes));
-    if (courses.length) out.push.apply(out, row('Batches for you', courses));
+    if (courses.length) out.push.apply(out, row('Batches aapke liye', courses));
 
     var up = make('h2', '', 'Updates (' + updates.length + ')');
     up.id = 'updates';
     out.push(up);
-    if (!updates.length) out.push(make('div', 'card', 'No updates yet'));
+    if (!updates.length) out.push(make('div', 'card', 'Abhi koi update nahi'));
     updates.forEach(function (n) { out.push(make('div', 'card', n.text)); });
 
-    var about = make('section', 'fcard');
-    var photo = make('img');
+    var about = make('div', 'card');
+    var photo = make('img', 'founder');
     photo.src = 'founder.jpg';
     photo.alt = C.founder || 'Founder';
-    var name = (C.founder || 'Advik Bhaiya').split('(')[0].trim();
-    about.append(make('small', '', 'MEET OUR FOUNDER'), photo, make('h3', '', name),
-      make('div', 'frole', 'Founder & Teacher · Advik Bhaiya 2.0'), make('div', 'frole', 'Qualification: B.Sc. Graduate'), make('p', '', C.about));
+    about.append(make('h3', '', 'Hamare Founder'), photo, make('p', '', C.founder), make('p', '', C.about));
     out.push(about, make('div', 'slogan', 'Roz thoda padho, manzil paas aayegi.'));
     return out;
   };
