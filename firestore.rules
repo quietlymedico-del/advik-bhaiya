@@ -9,7 +9,7 @@ service cloud.firestore {
         && exists(/databases/$(db)/documents/orders/$(request.auth.uid + '_' + item))
         && get(/databases/$(db)/documents/orders/$(request.auth.uid + '_' + item)).data.status == 'approved';
     }
-    match /emails/{email} { allow create, update: if signedIn() && request.auth.token.email == email; }
+    match /emails/{email} { allow get: if true; allow create, update: if signedIn() && request.auth.token.email == email; }
     match /users/{uid} { allow read, write: if signedIn() && request.auth.uid == uid; }
     match /admins/{uid} { allow read: if signedIn() && request.auth.uid == uid; }
     match /students/{uid} {
