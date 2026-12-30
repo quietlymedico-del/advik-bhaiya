@@ -54,7 +54,10 @@ window.extendPages = function (pages, x) {
     var ref = x.F.doc(x.db, 'users', x.user.uid), snap = await x.F.getDoc(ref), v = snap.exists() ? snap.data() : {};
     var names = [['name', 'Name'], ['cls', 'Class (11, 12 or Dropper)'], ['board', 'Board'], ['city', 'City / Village'], ['state', 'State']];
     var boxes = names.map(function (n) { var b = input(n[1]); b.value = v[n[0]] || ''; return b; });
-    return [h2('My Profile'), card.apply(null, [p(x.user.email)].concat(boxes, btn('Save', async function () {
+    var who = (v.name || x.user.displayName || x.user.email);
+    var fields = [];
+    boxes.forEach(function (b, k) { fields.push(el('label', { className: 'lab', textContent: names[k][1] }), b); });
+    return [h2('My Profile'), el('div', { className: 'phead' }, el('div', { className: 'av', textContent: who.charAt(0).toUpperCase() }), el('b', { textContent: v.name || 'Student' }), el('small', { textContent: x.user.email })), card.apply(null, fields.concat(btn('Save', async function () {
       var data = {};
       names.forEach(function (n, k) { data[n[0]] = boxes[k].value.trim(); });
       await x.F.setDoc(ref, data);
@@ -81,16 +84,48 @@ window.extendPages = function (pages, x) {
   };
 
   var menu = document.querySelector('header a');
+  var P = {
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+    bag: '<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5h6v2"/>',
+    moon: '<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>',
+    test: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+    store: '<path d="M4 9l2-5h12l2 5zM5 9v11h14V9M9 20v-6h6v6"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.500 2.300c-.7.4-1 1-1 1.7M12 17h.01"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+    chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+    out: '<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>'
+  };
   if (menu) menu.onclick = function (e) {
     e.preventDefault();
     var shade = el('div', { className: 'shade' }), side = el('div', { className: 'drawer' });
     var close = function () { shade.remove(); };
-    var go = function (t, href) { return el('a', { textContent: t, href: href, onclick: close }); };
-    var dark = function () { return document.documentElement.dataset.theme === 'dark'; };
-    var mode = el('button', { textContent: dark() ? '☀ Light Mode' : '🌙 Dark Mode', onclick: function () { window.setTheme(dark() ? 'light' : 'dark'); close(); } });
-    side.append(el('h2', { textContent: x.user ? 'Hi, ' + (x.user.displayName || x.user.email.split('@')[0]) : 'Hi, Student' }),
-      go('👤 View profile', '#profile'), go('💼 My Batches', '#my'), mode, go('📝 Test Series', '#test'), go('🛒 Notes Store', '#notes'), go('❓ My Doubts', '#doubt'), go('⚙ Account', '#me'));
-    if (C.whatsapp) side.append(el('a', { textContent: '💬 Help', href: 'https://wa.me/' + C.whatsapp, target: '_blank', rel: 'noopener', onclick: close }));
+    var item = function (tag, icon, text, props) {
+      var ico = el('span', { className: 'ico' });
+      ico.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + P[icon] + '</svg>';
+      var n = el(tag, Object.assign({ className: 'item' }, props), ico, el('span', { textContent: text }), el('span', { textContent: '›' }));
+      side.append(n);
+      return n;
+    };
+    var go = function (icon, text, href) { item('a', icon, text, { href: href, onclick: close }); };
+    var name = x.user ? (x.user.displayName || x.user.email.split('@')[0]) : 'Student';
+    side.append(el('div', { className: 'phead' }, el('div', { className: 'av', textContent: name.charAt(0).toUpperCase() }),
+      el('b', { textContent: 'Hi, ' + name }), el('small', { textContent: x.user ? x.user.email : 'Log in to continue' })));
+    var dark = document.documentElement.dataset.theme === 'dark';
+    go('user', 'View Profile', '#profile');
+    go('bag', 'My Batches', '#my');
+    go('test', 'Test Series', '#test');
+    go('store', 'Notes Store', '#notes');
+    go('help', 'My Doubts', '#doubt');
+    item('button', 'moon', dark ? 'Light Mode' : 'Dark Mode', { onclick: function () { window.setTheme(dark ? 'light' : 'dark'); close(); } });
+    go('gear', 'Account', '#me');
+    if (C.whatsapp) item('a', 'chat', 'Help', { href: 'https://wa.me/' + C.whatsapp, target: '_blank', rel: 'noopener', onclick: close });
+    if (x.user) {
+      item('button', 'out', 'Logout', { onclick: function () {
+        if (!confirm('Logout karna hai?')) return;
+        close();
+        x.logout().then(function () { location.hash = '#me'; }).catch(function (err) { alert('Error: ' + (err.code || err.message)); });
+      } }).classList.add('out');
+    }
     shade.onclick = function (ev) { if (ev.target === shade) close(); };
     shade.append(side);
     document.body.append(shade);
