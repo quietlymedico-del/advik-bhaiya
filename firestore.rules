@@ -10,6 +10,13 @@ service cloud.firestore {
     }
     match /users/{uid} { allow read, write: if signedIn() && request.auth.uid == uid; }
     match /admins/{uid} { allow read: if signedIn() && request.auth.uid == uid; }
+    match /chats/{uid} {
+      allow read, write: if admin() || (signedIn() && request.auth.uid == uid);
+      match /messages/{m} {
+        allow read: if admin() || (signedIn() && request.auth.uid == uid);
+        allow create: if (admin() && request.resource.data.from == 'admin') || (signedIn() && request.auth.uid == uid && request.resource.data.from == 'user');
+      }
+    }
     match /items/{item} {
       allow read: if true;
       allow write: if admin();

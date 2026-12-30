@@ -44,7 +44,7 @@
   }
 
   function contactForm(C) {
-    var box = make('div', 'card'), name = make('input'), phone = make('input'), msg = make('textarea'), send = make('button', '', 'Send on WhatsApp');
+    var box = make('div', 'card'), name = make('input'), phone = make('input'), msg = make('textarea'), send = make('button', '', 'Send message');
     name.placeholder = 'Aapka naam';
     phone.placeholder = 'Mobile number';
     phone.type = 'tel';
@@ -59,9 +59,9 @@
       var n = name.value.trim(), m = msg.value.trim(), ph = phone.value.trim();
       if (!n || !m || ph.replace(/\D/g, '').length < 10) return alert('Naam, 10 digit mobile number aur message likho');
       var text = '[Contact] ' + n + ' (' + ph + '): ' + m;
-      if (C.whatsapp) window.open('https://wa.me/' + C.whatsapp + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
-      if (window.saveContact) window.saveContact(text).catch(function (e) { console.error(e); });
-      msg.value = '';
+      if (!window.saveContact) return alert('Thodi der baad try karo');
+      send.disabled = true;
+      window.saveContact(text).then(function () { msg.value = ''; }).catch(function (e) { alert(e.code || e.message); }).then(function () { send.disabled = false; });
     };
     box.append(name, phone, msg, send);
     return box;

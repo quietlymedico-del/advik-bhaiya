@@ -239,6 +239,7 @@ window.extendPages = function (pages, x) {
     go('test', 'Test Series', '#test');
     go('store', 'Notes Store', '#notes');
     go('help', 'My Doubts', '#doubt');
+    go('chat', 'Live Chat', x.isAdmin ? '#admin' : '#chat');
     item('button', 'moon', dark ? 'Light Mode' : 'Dark Mode', { onclick: function () { window.setTheme(dark ? 'light' : 'dark'); close(); } });
     go('gear', 'Account', '#me');
     if (C.whatsapp) item('a', 'chat', 'Help', { href: 'https://wa.me/' + C.whatsapp, target: '_blank', rel: 'noopener', onclick: close });
