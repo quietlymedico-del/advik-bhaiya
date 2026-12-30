@@ -45,8 +45,11 @@
 
     function motivation() {
       var n = today(); shown = n;
+      var list = window.IDEALS || [], who = list.length ? list[n % list.length] : null;
       return el('figure', { className: 'lg-day' },
-        el('img', { src: scene(n), alt: '' }),
+        who ? el('div', { className: 'lg-ideal' }, el('img', { src: who.src, alt: who.name }),
+          el('div', {}, el('small', { textContent: 'Aaj ki prerna' }), el('strong', { textContent: who.name })))
+          : el('img', { className: 'lg-scene', src: scene(n), alt: '' }),
         el('figcaption', {}, el('small', { textContent: 'Aaj ki motivation, ' + new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long' }) }),
           el('b', { textContent: QUOTES[n % QUOTES.length] })));
     }
@@ -101,9 +104,9 @@
         el('p', { className: 'lg-note', textContent: 'Naye ho? Email aur naya password likhkar Continue dabao.' }),
         msg);
 
-      return [el('div', { className: 'lg-brand' }, el('img', { src: 'icon-512.png', alt: 'Advik Bhaiya logo' }),
-        el('h2', { textContent: 'Advik Bhaiya 2.0' }), el('p', { textContent: 'NEET ki taiyari, roz ek kadam' })),
-        motivation(), form, themeCard()];
+      return [el('div', { className: 'lg-top' }, el('img', { src: 'icon-192.png', alt: 'Advik Bhaiya logo' }), el('b', { textContent: 'Advik Bhaiya 2.0' })),
+        el('div', { className: 'lg-head' }, el('h2', { textContent: 'Login ya register karo' }), el('p', { textContent: 'NEET ki taiyari ke lectures, notes aur tests' })),
+        form, motivation(), themeCard()];
     };
 
     // Pehli baar aane wale student ki details
