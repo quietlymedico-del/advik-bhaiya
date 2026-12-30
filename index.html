@@ -49,14 +49,27 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid 
 nav a{flex:1;text-align:center;padding:8px 0 12px;color:#8A8F98;text-decoration:none;font-weight:600;font-size:12px;border-top:3px solid transparent}
 nav i{display:block;font-style:normal;font-size:20px;margin-bottom:3px;filter:grayscale(1)}
 nav a.on{color:#111;border-top-color:#111}nav a.on i{filter:none}
+body{-webkit-font-smoothing:antialiased;letter-spacing:.1px}
+header svg{width:24px;height:24px;display:block}
+.batch{margin-bottom:0;padding:14px 18px 22px;border-radius:0 0 22px 22px}
+.batch b{font-size:20px}
+.grid i,.zone i{filter:none}
+.grid svg{width:28px;height:28px}
+.grid i{width:58px;height:58px;border-radius:18px}
+.zone i{color:#4F46E5}.zone svg{width:28px;height:28px}
+.zone a{font-weight:600;font-size:13px}
+h2{font-size:17px;font-weight:700}
+nav svg{width:22px;height:22px}
+nav i{filter:none}
+.founder{display:block;width:170px;height:170px;border-radius:50%;object-fit:cover;margin:4px auto 14px}
 </style>
 </head>
 <body>
-<header><a href="#me" aria-label="Account">☰</a><img src="icon-192.png" alt="Advik Bhaiya logo" width="36" height="36"><h1>Advik Bhaiya 2.0</h1><button id="bell" aria-label="Updates">🔔</button></header>
+<header><a href="#me" aria-label="Account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h13"/></svg></a><img src="icon-192.png" alt="Advik Bhaiya logo" width="36" height="36"><h1>Advik Bhaiya 2.0</h1><button id="bell" aria-label="Updates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg></button></header>
 <main id="app"></main>
-<nav><a href="#home"><i>📖</i>Study</a><a href="#doubt"><i>❓</i>Doubt</a><a href="#courses"><i>🎓</i>Batches</a><a href="#test"><i>⏱️</i>Test</a><a href="#notes"><i>🏪</i>Store</a></nav>
+<nav><a href="#home"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zv14"/></svg></i>Study</a><a href="#doubt"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg></i>Doubt</a><a href="#courses"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5"/></svg></i>Batches</a><a href="#test"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></i>Test</a><a href="#notes"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6"/></svg></i>Store</a></nav>
 <script src="config.js"></script>
-<script src="home.js?v=4"></script>
+<script src="home.js?v=6"></script>
 <script type="module" src="app.js?v=2"></script>
 <script src="player.js"></script>
 </body>

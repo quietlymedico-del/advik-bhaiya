@@ -11,11 +11,16 @@
     if (/^https:/.test(href)) { a.target = '_blank'; a.rel = 'noopener'; }
     return a;
   }
+  var ICONS = {'play': '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M10 8l5 2.5-5 2.5zM8 21h8"/>', 'clock': '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>', 'help': '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>', 'file': '<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>', 'star': '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', 'cap': '<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5"/>', 'chat': '<path d="M4 5h16v11H9l-5 4z"/>', 'user': '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>', 'book': '<path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zv14"/>', 'pen': '<path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/>', 'store': '<path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6"/>', 'menu': '<path d="M4 7h16M4 12h10M4 17h13"/>', 'bell': '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>'};
+  function icon(n, color) {
+    var i = make('i');
+    i.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICONS[n] + '</svg>';
+    if (color) i.style.color = color;
+    return i;
+  }
   function tile(t) {
     var a = to(t[2]);
-    var i = make('i', '', t[0]);
-    if (t[3]) i.style.color = t[3];
-    a.append(i, make('span', '', t[1]));
+    a.append(icon(t[0], t[3]), make('span', '', t[1]));
     return a;
   }
   function toggle(box, cls) {
@@ -46,10 +51,10 @@
     var help = C.whatsapp ? 'https://wa.me/' + C.whatsapp : '#doubt';
     var demo = free.length ? '#item/' + free[0].id : '#courses';
     var grid = make('div', 'grid');
-    [['▶', 'All Classes', '#courses', '#E8544A'], ['⏱️', 'All Tests', '#test', '#E86A8E'],
-     ['?', 'My Doubts', '#doubt', '#2F6FE4'], ['▤', 'Notes', '#notes', '#5B5FEF'],
-     ['★', 'Free Demo', demo, '#D69E2E'], ['🎓', 'Mera Batch', '#me'],
-     ['💬', 'Help', help], ['👤', 'Account', '#me']].forEach(function (t) { grid.append(tile(t)); });
+    [['play', 'All Classes', '#courses', '#E8544A'], ['clock', 'All Tests', '#test', '#D9467A'],
+     ['help', 'My Doubts', '#doubt', '#2F6FE4'], ['file', 'Notes', '#notes', '#5B5FEF'],
+     ['star', 'Free Demo', demo, '#B7791F'], ['cap', 'Mera Batch', '#me', '#2F855A'],
+     ['chat', 'Help', help, '#C05621'], ['user', 'Account', '#me', '#4A5568']].forEach(function (t) { grid.append(tile(t)); });
 
     var now = new Date();
     var today = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
@@ -91,8 +96,8 @@
     out.push(wb, week);
 
     var zone = make('div', 'zone');
-    [['🎓', 'My Batches', '#me'], ['📚', 'Library', '#notes'], ['📝', 'Practice', '#test'],
-     ['❓', 'My Doubts', '#doubt'], ['▶️', 'Demo Class', demo], ['💬', 'Help', help]
+    [['cap', 'My Batches', '#me'], ['book', 'Library', '#notes'], ['pen', 'Practice', '#test'],
+     ['help', 'My Doubts', '#doubt'], ['play', 'Demo Class', demo], ['chat', 'Help', help]
     ].forEach(function (z) { zone.append(tile(z)); });
     out.push(make('h2', '', 'My Study Zone'), zone, toggle(zone, 'open'));
 
@@ -112,7 +117,10 @@
     updates.forEach(function (n) { out.push(make('div', 'card', n.text)); });
 
     var about = make('div', 'card');
-    about.append(make('h3', '', 'Hamare Founder'), make('p', '', C.founder), make('p', '', C.about));
+    var photo = make('img', 'founder');
+    photo.src = 'founder.jpg';
+    photo.alt = C.founder || 'Founder';
+    about.append(make('h3', '', 'Hamare Founder'), photo, make('p', '', C.founder), make('p', '', C.about));
     out.push(about, make('div', 'slogan', 'Roz thoda padho, manzil paas aayegi.'));
     return out;
   };
