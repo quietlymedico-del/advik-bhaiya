@@ -157,7 +157,7 @@
     out.push(make('h2', '', 'My Study Zone'), zone, toggle(zone, 'open'));
 
     var banner = to('#courses', 'banner');
-    banner.append(make('small', '', 'ADVIK BHAIYA 2.0'), make('b', '', 'Start your NEET preparation'), make('span', '', 'View batches →'));
+    banner.append(make('small', '', 'ADVIK BHAIYA 2.2'), make('b', '', 'Start your NEET preparation'), make('span', '', 'View batches →'));
     out.push(banner);
 
     var notes = items.filter(function (i) { return i.type === 'notes'; });
@@ -176,7 +176,7 @@
     photo.alt = C.founder || 'Founder';
     var name = (C.founder || 'Advik Bhaiya').split('(')[0].trim();
     about.append(make('small', '', 'MEET OUR FOUNDER'), photo, make('h3', '', name),
-      make('div', 'frole', 'Founder & Teacher · Advik Bhaiya 2.0'), make('div', 'frole', 'Qualification: B.Sc. Graduate'), make('p', '', C.about));
+      make('div', 'frole', 'Founder & Teacher · Advik Bhaiya 2.2'), make('div', 'frole', 'Qualification: B.Sc. Graduate'), make('p', '', C.about));
     out.push(about, make('div', 'slogan', 'Roz thoda padho, manzil paas aayegi.'));
     return out;
   };
