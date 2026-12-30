@@ -52,8 +52,9 @@ window.extendPages = function (pages, x) {
   pages.profile = async function () {
     if (!x.user) return [card(p('Log in to see your profile'), el('a', { className: 'btn', textContent: 'Login', href: '#me' }))];
     var ref = x.F.doc(x.db, 'users', x.user.uid), snap = await x.F.getDoc(ref), v = snap.exists() ? snap.data() : {};
-    var names = [['name', 'Name'], ['cls', 'Class (11, 12 or Dropper)'], ['board', 'Board'], ['city', 'City / Village'], ['state', 'State']];
-    var boxes = names.map(function (n) { var b = input(n[1]); b.value = v[n[0]] || ''; return b; });
+    var names = [['name', 'Name'], ['cls', 'Class (11, 12 or Dropper)'], ['board', 'Board'], ['state', 'State'], ['city', 'City / District']];
+    var place = window.placeFields(v);
+    var boxes = names.map(function (n) { if (place[n[0]]) return place[n[0]]; var b = input(n[1]); b.value = v[n[0]] || ''; return b; });
     var who = (v.name || x.user.displayName || x.user.email);
     var fields = [];
     boxes.forEach(function (b, k) { fields.push(el('label', { className: 'lab', textContent: names[k][1] }), b); });
