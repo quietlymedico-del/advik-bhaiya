@@ -43,6 +43,30 @@
     return [make('h2', '', title), box];
   }
 
+  function contactForm(C) {
+    var box = make('div', 'card'), name = make('input'), phone = make('input'), msg = make('textarea'), send = make('button', '', 'Send on WhatsApp');
+    name.placeholder = 'Aapka naam';
+    phone.placeholder = 'Mobile number';
+    phone.type = 'tel';
+    phone.maxLength = 15;
+    msg.placeholder = 'Apna message likho';
+    msg.rows = 4;
+    msg.maxLength = 500;
+    [name, phone, msg].forEach(function (f) { f.setAttribute('aria-label', f.placeholder); f.style.cssText = 'width:100%;box-sizing:border-box;margin-bottom:10px'; });
+    send.type = 'button';
+    send.style.width = '100%';
+    send.onclick = function () {
+      var n = name.value.trim(), m = msg.value.trim(), ph = phone.value.trim();
+      if (!n || !m || ph.replace(/\D/g, '').length < 10) return alert('Naam, 10 digit mobile number aur message likho');
+      var text = '[Contact] ' + n + ' (' + ph + '): ' + m;
+      if (C.whatsapp) window.open('https://wa.me/' + C.whatsapp + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
+      if (window.saveContact) window.saveContact(text).catch(function (e) { console.error(e); });
+      msg.value = '';
+    };
+    box.append(name, phone, msg, send);
+    return box;
+  }
+
   window.homeView = function (notices, items, C, mine) {
     var batch = make('div', 'batch');
     var courses = items.filter(function (i) { return i.type === 'course'; });
@@ -134,11 +158,13 @@
     if (notes.length) out.push.apply(out, row('Notes Store', notes));
     if (courses.length) out.push.apply(out, row('Batches for you', courses));
 
-    var up = make('h2', '', 'Updates (' + updates.length + ')');
+    // Updates tabhi dikhenge jab admin ne koi notice bheja ho
+    var up = make('h2', '', updates.length ? 'Updates (' + updates.length + ')' : 'Contact Us');
     up.id = 'updates';
     out.push(up);
-    if (!updates.length) out.push(make('div', 'card', 'No updates yet'));
     updates.forEach(function (n) { out.push(make('div', 'card', n.text)); });
+    if (updates.length) out.push(make('h2', '', 'Contact Us'));
+    out.push(contactForm(C));
 
     var about = make('section', 'fcard');
     var photo = make('img');

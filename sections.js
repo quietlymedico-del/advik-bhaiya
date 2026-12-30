@@ -116,6 +116,38 @@ window.extendPages = function (pages, x) {
       }))];
   };
 
+  window.contactForm = function () {
+    var name = input('Aapka naam'), phone = input('Mobile number', 'tel');
+    var msg = el('textarea', { placeholder: 'Apna message likho', ariaLabel: 'Message', rows: 4 });
+    if (x.user) name.value = x.user.displayName || '';
+    function text() {
+      var n = name.value.trim(), m = phone.value.replace(/\D/g, ''), t = msg.value.trim();
+      if (!n || m.length < 10 || !t) { alert('Naam, 10 digit mobile number aur message bharo'); return ''; }
+      return 'Contact form\nNaam: ' + n + '\nMobile: ' + m + '\nMessage: ' + t;
+    }
+    var buttons = [];
+    if (x.user) buttons.push(btn('Message bhejo', async function () {
+      var t = text();
+      if (!t) return;
+      await x.F.addDoc(x.F.collection(x.db, 'doubts'), { uid: x.user.uid, email: x.user.email, text: t, answer: '' });
+      msg.value = '';
+      alert('Message mil gaya. Jawab My Doubts me aayega.');
+    }));
+    buttons.push(btn('WhatsApp par bhejo', function () {
+      var t = text();
+      if (t) window.open('https://wa.me/' + C.whatsapp + '?text=' + encodeURIComponent(t), '_blank', 'noopener');
+    }));
+    var box = card.apply(null, [el('h3', { textContent: 'Contact Us' }), name, phone, msg].concat(buttons));
+    box.id = 'updates';
+    return box;
+  };
+
+  // login wale user ka message Admin panel ke Doubts me bhi jata hai
+  window.saveContact = function (text) {
+    if (!x.user) return Promise.resolve();
+    return x.F.addDoc(x.F.collection(x.db, 'doubts'), { uid: x.user.uid, email: x.user.email, text: text, answer: '' });
+  };
+
   var oldItem = pages.item;
   pages.item = async function (id) {
     var snap = await x.F.getDoc(x.F.doc(x.db, 'items', id));
