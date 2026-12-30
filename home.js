@@ -149,7 +149,7 @@
     ['NEET Class 11 & 12', 'Video Lectures', 'PDF Notes'].forEach(function (t) { tags.append(make('span', '', t)); });
     about.append(make('small', '', 'MEET OUR FOUNDER'), photo, make('h3', '', name),
       make('div', 'frole', 'Founder & Teacher · Advik Bhaiya 2.0'), make('div', 'frole', 'Qualification: B.Sc. Graduate'), make('p', '', C.about), tags);
-    out.push(about, make('div', 'slogan', 'Study a little every day and your goal gets closer.'));
+    out.push(about, make('div', 'slogan', 'Roz thoda padho, manzil paas aayegi.'));
     return out;
   };
 
