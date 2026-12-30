@@ -42,7 +42,7 @@ const pages = {
     if (isAdmin || !it.price || order?.status === 'approved') {
       const lessons = await list('items', id, 'lessons');
       if (!lessons.length) out.push(p('Content coming soon'));
-      for (const l of lessons.sort((a, b) => a.at - b.at)) out.push(card(el('h3', { textContent: l.title }), link('Open', l.url)));
+      if (lessons.length) out.push(window.classesView(id, lessons.sort((a, b) => a.at - b.at)));
     } else if (!user) {
       out.push(card(p('Please log in to buy'), el('a', { className: 'btn', textContent: 'Login', href: '#me' })));
     } else if (order) {
@@ -119,6 +119,8 @@ const pages = {
     const type = el('select', { ariaLabel: 'Type' }, el('option', { value: 'course', textContent: 'Course' }), el('option', { value: 'notes', textContent: 'Notes' }));
     const sel = el('select', { ariaLabel: 'Course or notes' }, ...items.map(i => el('option', { value: i.id, textContent: i.title })));
     const lt = input('Lecture / PDF name'), lu = input('Link (https://...)', 'url');
+    const sub = input('Subject (empty = Resources)'), ch = input('Chapter or folder name'), kind = el('select', { ariaLabel: 'Content type' }, ...[['lecture', 'Lecture'], ['notes', 'Notes'], ['dpp', 'DPP'], ['material', 'Study Material'], ['book', 'Digital Book']].map(([value, textContent]) => el('option', { value, textContent })));
+    sub.value = window.lastSub || ''; ch.value = window.lastCh || '';
     const q = input('Question'), o = [1, 2, 3, 4].map(n => input('Option ' + n)), ans = input('Correct option number (1-4)', 'number');
     const note = input('Write a notice');
     const add = async (col, data) => { await F.addDoc(F.collection(db, ...col), data); alert('Added'); render(); };
@@ -131,9 +133,9 @@ const pages = {
         if (!t.value || pr.value === '' || +pr.value < 0) return alert('Enter a name and price');
         return add(['items'], { title: t.value, desc: d.value, price: +pr.value, type: type.value });
       })),
-      card(el('h3', { textContent: 'Add video / PDF' }), sel, lt, lu, btn('Add', () => {
+      card(el('h3', { textContent: 'Add video / PDF' }), sel, sub, ch, kind, lt, lu, btn('Add', () => {
         if (!sel.value || !lt.value || !/^https:\/\//.test(lu.value)) return alert('Fill in all fields');
-        return add(['items', sel.value, 'lessons'], { title: lt.value, url: lu.value, at: Date.now() });
+        return add(['items', sel.value, 'lessons'], { title: lt.value, url: lu.value, at: Date.now(), subject: (window.lastSub = sub.value.trim()), chapter: (window.lastCh = ch.value.trim()), kind: kind.value });
       })),
       card(el('h3', { textContent: 'Test question' }), q, ...o, ans, btn('Add', () => {
         const options = o.map(x => x.value).filter(Boolean), a = +ans.value - 1;
