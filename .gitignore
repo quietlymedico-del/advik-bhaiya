@@ -1,0 +1,11 @@
+backup-*/
+*.bak
+*.keystore
+*.jks
+*.apk
+*.aab
+*.zip
+signing-key-info.txt
+*-update.sh
+contact-remove.sh
+autoupdate-setup.sh
