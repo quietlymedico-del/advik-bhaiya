@@ -159,12 +159,10 @@
     if (courses.length) out.push.apply(out, row('Batches for you', courses));
 
     // Updates tabhi dikhenge jab admin ne koi notice bheja ho
-    var up = make('h2', '', updates.length ? 'Updates (' + updates.length + ')' : 'Contact Us');
+    var up = make('h2', '', 'Updates (' + updates.length + ')');
     up.id = 'updates';
-    out.push(up);
+    if (updates.length) out.push(up);
     updates.forEach(function (n) { out.push(make('div', 'card', n.text)); });
-    if (updates.length) out.push(make('h2', '', 'Contact Us'));
-    out.push(contactForm(C));
 
     var about = make('section', 'fcard');
     var photo = make('img');
