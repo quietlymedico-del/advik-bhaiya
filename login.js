@@ -104,8 +104,8 @@
         form.onsubmit = function (e) { e.preventDefault(); run(submit); };
       }
       function askEmail() {
-        show([el('button', { type: 'button', className: 'lg-google', textContent: 'Continue with Google', onclick: function () { run(async function () { await x.A.signInWithPopup(x.auth, new x.A.GoogleAuthProvider()); }); } }),
-          el('div', { className: 'lg-or', textContent: 'ya email se' }), email, main('Continue')], async function () {
+        show([email, main('Continue'),
+          el('div', { className: 'lg-or', textContent: 'ya' }), el('button', { type: 'button', className: 'lg-google', textContent: 'Continue with Google', onclick: function () { run(async function () { await x.A.signInWithPopup(x.auth, new x.A.GoogleAuthProvider()); }); } })], async function () {
           mail = email.value.trim().toLowerCase();
           var known = false;
           try { known = (await x.F.getDoc(x.F.doc(x.db, 'emails', mail))).exists(); } catch (e) {}
@@ -146,7 +146,7 @@
       if (x.user) { var out = await account.call(pages); out.splice(1, 0, motivation()); return out; }
       return [el('div', { className: 'lg-top' }, el('img', { src: 'icon-192.png', alt: 'Advik Bhaiya logo' }), el('b', { textContent: 'Advik Bhaiya 2.0' })),
         el('div', { className: 'lg-head' }, el('h2', { textContent: 'Login ya register karo' }), el('p', { textContent: 'NEET ki taiyari ke lectures, notes aur tests' })),
-        authForm(), motivation(), themeCard()];
+        authForm()];
     };
 
     // Google se aaye naye student, ya save adhoora reh gaya ho
@@ -172,7 +172,7 @@
 
     // Raat 12 baje ke baad app dobara khole to nayi motivation
     document.addEventListener('visibilitychange', function () {
-      if (!document.hidden && (location.hash === '#me' || !x.user) && today() !== shown && !document.querySelector('.lg-form input:focus')) x.render();
+      if (!document.hidden && x.user && location.hash === '#me' && today() !== shown && !document.querySelector('.lg-form input:focus')) x.render();
     });
   };
 })();
