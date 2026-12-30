@@ -186,6 +186,7 @@ if (ready) {
     user = u; isAdmin = false; authKnown = false; registered = false;
     if (u) try { isAdmin = (await F.getDoc(F.doc(db, 'admins', u.uid))).exists(); } catch (e) {}
     if (u) try { const s = await F.getDoc(F.doc(db, 'students', u.uid)); registered = isAdmin || !!s.data()?.registered; } catch (e) { registered = true; }
+    if (u && registered) F.setDoc(F.doc(db, 'emails', u.email), { ok: true }).catch(() => {});
     authKnown = true;
     render();
   });
