@@ -82,11 +82,20 @@ window.extendPages = function (pages, x) {
     var av = el('div', { className: 'av big' });
     face(av, photo, who);
     var file = el('input', { type: 'file', accept: 'image/*', hidden: true });
-    var pickBtn = el('button', { type: 'button', textContent: '📷 Photo badlo', onclick: function () { file.click(); } });
-    var remove = el('button', { type: 'button', textContent: 'Hatao', onclick: function () { photo = ''; face(av, photo, who); } });
+    async function keep(data) {
+      await x.F.setDoc(ref, { photo: data }, { merge: true });
+      photo = data;
+      face(av, photo, who);
+    }
+    var fail = function (e) { alert('Error: ' + (e.code || e.message)); };
+    var sheet = el('div', { className: 'pmenu', hidden: true });
+    var cam = el('button', { type: 'button', className: 'cam', ariaLabel: 'Change photo', onclick: function () { sheet.hidden = !sheet.hidden; } });
+    cam.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg>';
+    sheet.append(el('button', { type: 'button', textContent: 'Update photo', onclick: function () { sheet.hidden = true; file.value = ''; file.click(); } }),
+      el('button', { type: 'button', textContent: 'Remove photo', onclick: function () { sheet.hidden = true; keep('').catch(fail); } }));
     file.onchange = function () {
       if (!file.files[0]) return;
-      shrink(file.files[0]).then(function (data) { photo = data; face(av, photo, who); }).catch(function (e) { alert(e.message); });
+      shrink(file.files[0]).then(keep).catch(fail);
     };
     var name = input('Name'); name.value = v.name || '';
     var oldCls = /^drop/i.test(v.cls || '') ? 'Dropper' : /11/.test(v.cls || '') ? '11' : /12/.test(v.cls || '') ? '12' : '';
@@ -98,7 +107,7 @@ window.extendPages = function (pages, x) {
     cls.onchange = swap; swap();
     var place = window.placeFields(v);
     return [h2('My Profile'),
-      el('div', { className: 'phead' }, av, el('b', { textContent: v.name || 'Student' }), el('small', { textContent: x.user.email }), el('div', { className: 'pbtns' }, pickBtn, remove), file),
+      el('div', { className: 'phead' }, el('div', { className: 'pwrap' }, av, cam), sheet, el('b', { textContent: v.name || 'Student' }), el('small', { textContent: x.user.email }), file),
       card(lab('Name', name), lab('Class', cls), boardBox, mediumBox, lab('State', place.state), lab('City / District', place.city), btn('Save', async function () {
         var drop = cls.value === 'Dropper';
         await x.F.setDoc(ref, { name: name.value.trim(), cls: cls.value, board: drop ? '' : board.value, medium: drop ? medium.value : '', state: place.state.value, city: place.city.value.trim(), photo: photo });
