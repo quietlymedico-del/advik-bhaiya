@@ -1,7 +1,7 @@
 /* Admin panel: tile wala aasan menu */
 (function () {
   // [heading ka shuru, icon, naam, group]
-  var MAP = [['Notifications', '💬', 'Chat', 0], ['Pending payments', '💳', 'Payments', 0], ['Doubts', '🙋', 'Doubts', 0], ['Notice', '📢', 'Notice bhejo', 0], ['Students', '🎓', 'Students', 0],
+  var MAP = [['Live Chat', '💬', 'Live Chat with Students', 0], ['Pending payments', '💳', 'Payments', 0], ['Doubts', '🙋', 'Doubts', 0], ['Notice', '📢', 'Notice bhejo', 0], ['Students', '🎓', 'Students', 0],
     ['New course', '➕', 'Naya batch', 1], ['Add video', '🎬', 'Lecture / PDF jodo', 1], ['Test question', '❓', 'Test sawaal jodo', 1],
     ['Batch:', '✏️', 'Batch badlo', 2], ['Lectures /', '🗂️', 'Lecture badlo', 2], ['Notices:', '📝', 'Notice badlo', 2], ['Test questions:', '🧾', 'Sawaal badlo', 2]];
   // Lambe naam pehle milao, taaki "Notice" aur "Notices:" na takraye
@@ -39,7 +39,7 @@
           var badge = el('em', {});
           function count() {
             var n = 0;
-            if (r[0] === 'Notifications') n = +((c.h.textContent.match(/\((\d+)/) || [])[1] || 0);
+            if (r[0] === 'Live Chat') n = +((c.h.textContent.match(/\((\d+)/) || [])[1] || 0);
             if (r[0] === 'Pending payments' || r[0] === 'Doubts') n = c.node.querySelectorAll(':scope > div').length;
             badge.textContent = n || ''; badge.hidden = !n;
           }

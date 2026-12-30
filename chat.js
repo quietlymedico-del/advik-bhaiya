@@ -44,13 +44,13 @@
 
     pages.chat = async function (id) {
       stop();
-      if (!x.user) return [x.card(x.p('Live chat ke liye login karo'), el('a', { className: 'btn', textContent: 'Login', href: '#me' }))];
+      if (!x.user) return [x.card(x.p('Live Support ke liye login karo'), el('a', { className: 'btn', textContent: 'Login', href: '#me' }))];
       if (x.isAdmin) {
         if (!id) { location.hash = '#admin'; return []; }
         var head = await x.F.getDoc(x.F.doc(x.db, 'chats', id)), c = head.exists() ? head.data() : {};
         return [x.h2(c.name || 'Chat'), x.p(c.email || ''), room(id, 'admin')];
       }
-      return [x.h2('Live Chat'), x.p('Sirf zaroori / serious baat ke liye. Jawab isi chat me aayega.'), room(x.user.uid, 'user')];
+      return [x.h2('Live Support'), x.p('Sirf zaroori / serious baat ke liye. Jawab isi chat me aayega.'), room(x.user.uid, 'user')];
     };
 
     var oldAdmin = pages.admin;
@@ -58,13 +58,13 @@
       stop();
       var out = await oldAdmin.call(pages);
       if (!x.isAdmin) return out;
-      var title = el('h3', { textContent: 'Notifications' }), box = el('div', {}, x.p('Loading...'));
+      var title = el('h3', { textContent: 'Live Chat with Students' }), box = el('div', {}, x.p('Loading...'));
       subs.push(x.F.onSnapshot(x.F.collection(x.db, 'chats'), function (snap) {
         var chats = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); })
           .filter(function (c) { return c.last; })
           .sort(function (a, b) { return (b.adminUnread ? 1 : 0) - (a.adminUnread ? 1 : 0) || b.at - a.at; });
         var n = chats.filter(function (c) { return c.adminUnread; }).length;
-        title.textContent = 'Notifications' + (n ? ' (' + n + ' new)' : '');
+        title.textContent = 'Live Chat with Students' + (n ? ' (' + n + ' new)' : '');
         box.replaceChildren(...(chats.length ? chats.map(function (c) {
           return el('a', { className: 'noti' + (c.adminUnread ? ' new' : ''), href: '#chat/' + c.id },
             el('b', { textContent: c.name || c.email || 'Student' }), el('span', { textContent: c.last }));
@@ -100,7 +100,7 @@
   var base = window.extendPages;
   window.extendPages = function (pages, x) {
     if (base) base(pages, x);
-    var fab = x.el('a', { className: 'chatfab', href: '#chat', textContent: '💬 Chat with Team' });
+    var fab = x.el('a', { className: 'chatfab', href: '#chat', textContent: '💬 Live Support' });
     var uid = null, off = null;
     document.body.append(fab);
     function sync() {
