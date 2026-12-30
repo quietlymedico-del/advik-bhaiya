@@ -71,6 +71,18 @@
         }) : [x.p('Koi message nahi')]));
       }, function (e) { box.replaceChildren(x.p('Could not load: ' + (e.code || e.message))); }));
       out.splice(1, 0, x.card(title, box));
+      // premium look: har card ek section, heading dabane par khulta / band hota hai
+      out.forEach(function (node, k) {
+        if (!node || !node.classList || !node.classList.contains('card')) return;
+        var h = node.querySelector(':scope > h3');
+        if (!h) return;
+        node.classList.add('adm');
+        if (h !== title) node.classList.add('shut');
+        h.tabIndex = 0;
+        h.onclick = function () { node.classList.toggle('shut'); };
+        h.onkeydown = function (e) { if (e.key === 'Enter') h.onclick(); };
+      });
+      if (out[0]) out[0] = el('div', { className: 'ahead' }, el('small', { textContent: 'ADVIK BHAIYA 2.0' }), el('b', { textContent: 'Admin Panel' }), el('span', { textContent: x.user.email }));
       return out;
     };
 
