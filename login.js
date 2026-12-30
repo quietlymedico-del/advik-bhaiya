@@ -107,16 +107,14 @@
         show([email, main('Continue'),
           el('div', { className: 'lg-or', textContent: 'ya' }), el('button', { type: 'button', className: 'lg-google', textContent: 'Continue with Google', onclick: function () { run(async function () { await x.A.signInWithPopup(x.auth, new x.A.GoogleAuthProvider()); }); } })], async function () {
           mail = email.value.trim().toLowerCase();
-          var known = false;
-          try { known = (await x.F.getDoc(x.F.doc(x.db, 'emails', mail))).exists(); } catch (e) {}
-          if (known) askPassword(); else askDetails();
+          askPassword();
         });
       }
       function askPassword(note) {
         var pass = input('Password', 'password'); pass.autocomplete = 'current-password';
         show([el('p', { textContent: mail }), pass,
           link('Forgot password?', function () { run(async function () { await x.A.sendPasswordResetEmail(x.auth, mail); return 'Reset link email par bhej diya. Spam bhi check karo.'; }); }),
-          main('Log in'), link('Email badlo', askEmail)],
+          main('Log in'), link('Naya account banao', askDetails), link('Email badlo', askEmail)],
           async function () { await x.A.signInWithEmailAndPassword(x.auth, mail, pass.value); });
         if (note) msg.textContent = note;
       }
