@@ -19,13 +19,17 @@ const wa = text => C.whatsapp ? link('Send on WhatsApp', 'https://wa.me/' + C.wh
 const list = async (...path) => (await F.getDocs(F.collection(db, ...path))).docs.map(d => ({ id: d.id, ...d.data() }));
 const mine = async name => (await F.getDocs(F.query(F.collection(db, name), F.where('uid', '==', user.uid)))).docs.map(d => ({ id: d.id, ...d.data() }));
 
+// student ki class: pehle profile, warna registration wali
+const myClass = async () => {
+  if (user) for (const col of ['users', 'students']) {
+    try { const c = (await F.getDoc(F.doc(db, col, user.uid))).data()?.cls; if (c) return c; } catch (e) {}
+  }
+  return '';
+};
+
 const pages = {
   async home() {
-    let cls = '';
-    if (user) for (const col of ['users', 'students']) {
-      try { cls = (await F.getDoc(F.doc(db, col, user.uid))).data()?.cls || ''; } catch (e) {}
-      if (cls) break;
-    }
+    const cls = await myClass();
     if (window.homeView) return window.homeView(ready ? await list('notices') : [], ready ? await list('items') : [], C,
       { loggedIn: !!user, cls, orders: user && !isAdmin ? await mine('orders') : [] });
     const out = [card(h2('Start your NEET preparation'), p('Video lectures, notes and tests'), el('a', { className: 'btn', textContent: 'View courses', href: '#courses' }))];
@@ -157,7 +161,7 @@ const pages = {
   }
 };
 
-window.extendPages?.(pages, { el, card, p, h2, input, btn, C, list, mine, render, get user() { return user; }, get isAdmin() { return isAdmin; }, get db() { return db; }, get F() { return F; }, get A() { return A; }, get auth() { return auth; }, done() { registered = true; if (location.hash === '#home') render(); else location.hash = '#home'; }, logout: () => A.signOut(auth) });
+window.extendPages?.(pages, { el, card, p, h2, input, btn, C, list, mine, myClass, render, get user() { return user; }, get isAdmin() { return isAdmin; }, get db() { return db; }, get F() { return F; }, get A() { return A; }, get auth() { return auth; }, done() { registered = true; if (location.hash === '#home') render(); else location.hash = '#home'; }, logout: () => A.signOut(auth) });
 
 async function shop(type, title) {
   if (!ready) return [h2(title), card(p('Setup pending'))];
@@ -165,7 +169,7 @@ async function shop(type, title) {
   return [h2(title), ...(items.length ? items.map(i => card(el('h3', { textContent: i.title }), p(i.price ? '₹' + i.price : 'Free'), el('a', { className: 'btn', textContent: 'View', href: '#item/' + i.id }))) : [p('Coming soon')])];
 }
 
-let turn = 0, authKnown = false, registered = false;
+let turn = 0, authKnown = false, registered = false, opened = false;
 async function render() {
   const mineTurn = ++turn;
   let [name, id] = location.hash.slice(1).split('/');
@@ -175,6 +179,16 @@ async function render() {
   if (ready && !user) name = 'me';
   else if (ready && !registered) name = 'register';
   else if (name === 'register') name = 'home';
+  // app khulte hi: jisne batch nahi khareeda wo seedha Batches page par
+  if (ready && user && registered && !opened) {
+    opened = true;
+    if (name === 'home' && !isAdmin) {
+      try {
+        if (!(await mine('orders')).some(o => o.status === 'approved')) return location.replace('#courses');
+      } catch (e) {}
+      if (mineTurn !== turn) return;
+    }
+  }
   let out;
   if (!ready && ['item', 'doubt', 'me', 'admin'].includes(name)) out = [card(p('Setup pending: add Firebase details in config.js'))];
   else try { out = await pages[name](id); } catch (e) { out = [card(p('Could not load: ' + (e.code || e.message)))]; }
@@ -188,6 +202,7 @@ if (ready) {
   A = a; F = f;
   const fb = core.initializeApp(C.firebase); auth = A.getAuth(fb); db = F.getFirestore(fb);
   A.onAuthStateChanged(auth, async u => {
+    if (!u) opened = false;
     user = u; isAdmin = false; authKnown = false; registered = false;
     if (u) try { isAdmin = (await F.getDoc(F.doc(db, 'admins', u.uid))).exists(); } catch (e) {}
     if (u) try { const s = await F.getDoc(F.doc(db, 'students', u.uid)); registered = isAdmin || !!s.data()?.registered; } catch (e) { registered = true; }

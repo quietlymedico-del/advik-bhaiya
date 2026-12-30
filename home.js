@@ -81,7 +81,6 @@
       var over = i.end && new Date(i.end + 'T23:59:59') < t0;
       return fits && !over && !(i.price && approved[i.id]);
     });
-    var label = myCls === 'Dropper' ? 'NEET Dropper' : myCls ? 'Class ' + myCls : 'you';
     var saved = '';
     try { saved = localStorage.getItem('batch') || ''; } catch (e) {}
     var current = paid.filter(function (i) { return i.id === saved; })[0] || paid[0];
@@ -98,8 +97,6 @@
       });
       pick.onclick = function () { pick.setAttribute('aria-expanded', menu.classList.toggle('open')); };
       batch.append(make('small', '', 'YOUR BATCH'), pick);
-    } else {
-      batch.append(make('small', '', 'RECOMMENDED BATCHES'), make('b', '', 'For ' + label));
     }
     var freeForMe = forMe.filter(function (i) { return !i.price; })[0];
 
@@ -136,10 +133,8 @@
       return a;
     }
 
-    var out = [batch];
-    if (current) out.push(menu);
-    else if (forMe.length) out.push(row('Batches for ' + label, forMe)[1]);
-    else out.push(make('div', 'event empty', 'New batches coming soon'));
+    // batch nahi khareeda to upar wala batch section nahi dikhta
+    var out = current ? [batch, menu] : [];
     out.push(grid, toggle(grid, 'open'));
 
     var todays = classes.filter(function (c) { return c.day === today; });

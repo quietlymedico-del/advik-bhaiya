@@ -30,10 +30,10 @@ window.extendPages = function (pages, x) {
   var courses = async function () { return (await x.list('items')).filter(function (i) { return i.type === 'course'; }); };
 
   pages.courses = async function () {
-    var all = await courses();
+    var all = await courses(), cls = x.isAdmin ? '' : await x.myClass();
     return [h2('Batches'), tabs(['Online', 'Test Series'], function (n, body) {
       if (n === 'Test Series') return body.append(card(p('Practice tests'), el('a', { className: 'btn', textContent: 'Start test', href: '#test' })));
-      all.filter(function (i) { return left(i) >= 0; }).forEach(function (i) { body.append(batchCard(i, i.price ? 'Buy Now' : 'View')); });
+      all.filter(function (i) { return left(i) >= 0 && (!i.cls || !cls || i.cls.split(',').indexOf(cls) > -1); }).forEach(function (i) { body.append(batchCard(i, i.price ? 'Buy Now' : 'View')); });
     })];
   };
 
