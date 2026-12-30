@@ -1,8 +1,21 @@
 <!doctype html>
-<html lang="hi-Latn">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+(function () {
+  var mq = matchMedia('(prefers-color-scheme: dark)');
+  window.getTheme = function () { try { return localStorage.getItem('theme') || 'system'; } catch (e) { return window.pickedTheme || 'system'; } };
+  function apply() {
+    var t = window.getTheme();
+    document.documentElement.dataset.theme = t === 'dark' || (t === 'system' && mq.matches) ? 'dark' : 'light';
+  }
+  window.setTheme = function (t) { window.pickedTheme = t; try { localStorage.setItem('theme', t); } catch (e) {} apply(); };
+  mq.addEventListener('change', apply);
+  apply();
+})();
+</script>
 <title>Advik Bhaiya 2.0</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -71,6 +84,29 @@ nav i{filter:none}
 .fcard p{font-weight:600;font-size:15px;line-height:1.65;margin:18px 0;padding-top:18px;border-top:1px solid rgba(255,255,255,.16);overflow-wrap:anywhere}
 .ftags{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .ftags span{border:1px solid rgba(245,196,81,.55);border-radius:30px;padding:7px 12px;font-size:12px;font-weight:700}
+.pick{display:flex;align-items:center;gap:10px;background:none;padding:6px 0 0;margin:0;font-size:20px;text-align:left}
+.pick span{font-size:22px}
+.batches{display:none;flex-direction:column;gap:8px;margin-top:10px;padding:14px;border:1px solid #E3E5EC;border-radius:16px}
+.batches.open{display:flex}.batches h4{margin:6px 0 0;font-size:13px;color:#7A8090}.batches p{margin:0;font-size:14px;color:#7A8090}
+.batches a{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px;border:1px solid #E3E5EC;border-radius:12px;color:inherit;text-decoration:none;font-weight:600}
+.batches em{font-style:normal;font-size:11px;font-weight:800;color:#C2410C}
+:root[data-theme=dark]{color-scheme:dark}
+[data-theme=dark] body,[data-theme=dark] nav{background:#0F1117;color:#E8EAF0}
+[data-theme=dark] :is(.card,.event,.zone a,.prod,.batches,.batches a,input,select,textarea){background:#181B24;color:#E8EAF0;border-color:#2C303D}
+[data-theme=dark] :is(.grid a,.zone a,h2){color:#E8EAF0}
+[data-theme=dark] :is(.grid i,button.more,.slogan){background:#20242F;color:#E8EAF0}
+[data-theme=dark] .grid i{color:#E8EAF0}
+[data-theme=dark] :is(.prod p,.event.empty,.slogan){color:#A4AABB}
+[data-theme=dark] button.outline{background:transparent;color:#A5A0FF;border-color:#A5A0FF}
+[data-theme=dark] .buy a.dark{background:#E8EAF0;color:#111}
+[data-theme=dark] .cover{background:#1E3320;color:#BDE8AE}
+[data-theme=dark] a{color:#FDBA74}
+[data-theme=dark] :is(a.btn,.banner,header a,.grid a,.zone a,.batches a){color:#fff}
+[data-theme=dark] a.event{color:#E8EAF0}
+[data-theme=dark] nav{border-color:#2C303D}
+[data-theme=dark] nav a{color:#8A8F98}
+[data-theme=dark] nav a.on{color:#fff;border-top-color:#fff}
+[data-theme=dark] :is(.zone i){color:#A5A0FF}
 </style>
 </head>
 <body>
@@ -78,8 +114,8 @@ nav i{filter:none}
 <main id="app"></main>
 <nav><a href="#home"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zv14"/></svg></i>Study</a><a href="#doubt"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg></i>Doubt</a><a href="#courses"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5"/></svg></i>Batches</a><a href="#test"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></i>Test</a><a href="#notes"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6"/></svg></i>Store</a></nav>
 <script src="config.js"></script>
-<script src="home.js?v=8"></script>
-<script type="module" src="app.js?v=2"></script>
+<script src="home.js?v=9"></script>
+<script type="module" src="app.js?v=3"></script>
 <script src="player.js"></script>
 </body>
 </html>
