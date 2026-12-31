@@ -7,5 +7,5 @@ window.CONFIG = {
   },
   whatsapp: "919198715929",
   founder: "Gaurav Singh (Advik Bhaiya)",
-  about: "A former NEET aspirant turned teacher, now preparing Class 11 and 12 students for NEET."
+  about: "NEET aspirant se teacher bane, ab Class 11 aur 12 ke students ko NEET ki taiyari karwate hain."
 };
