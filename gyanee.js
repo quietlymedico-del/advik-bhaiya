@@ -75,6 +75,7 @@
   ].join('');
   css.textContent += '#gy .gy-switch button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px}#gy .gy-pic{width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid #FFD1A1}';
   css.textContent += '#gy .body .msg .gy-edit{margin-top:8px;padding:5px 12px;font-size:12px;background:#fff;color:#C2410C}';
+  css.textContent += '#gy .gy-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 12px 8px;font-size:12px}#gy .gy-tools[hidden]{display:none}#gy .gy-tools button{background:#FFF3E9;color:#C2410C;border:1px solid #FFD1A1;padding:8px 12px;font-size:12px}';
   document.head.append(css);
 
   function make(tag, cls, text) {
@@ -152,13 +153,26 @@
   function ai(body, box, send, bubble) {
     box.placeholder = 'Gyanee AI se pucho';
     body.append(make('small', '', 'Ye AI hai, galat ho sakta hai. NCERT ya teacher se check karo.'));
-    chat.forEach(function (c) { bubble(c.text, c.me); });
+    function editable(node, item) {
+      var b = make('button', 'gy-edit', '✏️ Edit');
+      b.onclick = function () {
+        var i = chat.indexOf(item);
+        if (send.disabled || i < 0) return;
+        chat.splice(i);
+        while (node.nextSibling) node.nextSibling.remove();
+        node.remove();
+        box.value = item.text; box.focus();
+      };
+      node.append(document.createElement('br'), b);
+    }
+    chat.forEach(function (c) { var n = bubble(c.text, c.me); if (c.me) editable(n, c); });
     send.onclick = async function () {
       var text = box.value.trim();
       if (!text || send.disabled) return;
       var history = chat;
-      history.push({ text: text, me: true });
-      bubble(text, true);
+      var mineMsg = { text: text, me: true };
+      history.push(mineMsg);
+      editable(bubble(text, true), mineMsg);
       box.value = '';
       send.disabled = true;
       var wait = bubble('Soch raha hoon...');
@@ -189,11 +203,66 @@
     };
   }
 
+  window.attachView = function (d) {
+    var u = String(d.fileData || '');
+    if (u.indexOf('data:') !== 0) return document.createTextNode('');
+    var link = make('a');
+    link.href = u; link.download = d.fileName || 'file';
+    link.style.display = 'block';
+    if (u.indexOf('data:image/') === 0) {
+      var img = make('img'); img.src = u; img.alt = 'Photo';
+      img.style.cssText = 'display:block;max-width:100%;border-radius:12px;margin-top:6px';
+      link.append(img);
+    } else link.textContent = '📄 ' + link.download;
+    return link;
+  };
+  function dataUrl(file) {
+    return new Promise(function (ok, no) {
+      var r = new FileReader();
+      r.onload = function () { ok(r.result); }; r.onerror = no;
+      r.readAsDataURL(file);
+    });
+  }
+  async function readPick(file) {
+    if (file.type.indexOf('image/') === 0) {
+      var img = new Image();
+      img.src = await dataUrl(file);
+      await img.decode();
+      var k = Math.min(1, 1280 / Math.max(img.width, img.height));
+      var c = make('canvas'); c.width = img.width * k; c.height = img.height * k;
+      var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      var out = c.toDataURL('image/jpeg', 0.7);
+      if (out.length > 700000) out = c.toDataURL('image/jpeg', 0.45);
+      if (out.length > 700000) throw new Error('Photo bahut badi hai');
+      return { fileData: out, fileName: 'photo.jpg' };
+    }
+    if (file.size > 500000) throw new Error('File 500 KB se chhoti honi chahiye');
+    return { fileData: await dataUrl(file), fileName: file.name.slice(0, 100) };
+  }
+
   async function teacher(body, box, send, bubble) {
     box.placeholder = 'Teacher ke liye doubt likho';
     send.textContent = 'Bhejo';
     var uid = x.user.uid, editing = null, list = [];
-    function reset() { editing = null; box.value = ''; send.textContent = 'Bhejo'; }
+    var picked = null;
+    var tools = make('div', 'gy-tools'), note = make('span');
+    [['📷 Camera', 'image/*', true], ['🖼 Photo', 'image/*'], ['📄 File', '.pdf,.doc,.docx,.txt']].forEach(function (t) {
+      var input = make('input'), b = make('button', '', t[0]);
+      input.type = 'file'; input.accept = t[1]; input.hidden = true;
+      if (t[2]) input.setAttribute('capture', 'environment');
+      b.onclick = function () { input.click(); };
+      input.onchange = async function () {
+        var f = input.files[0];
+        input.value = '';
+        if (!f) return;
+        try { picked = await readPick(f); note.textContent = '✔ ' + picked.fileName; }
+        catch (e) { picked = null; note.textContent = ''; alert(e.message || 'File nahi khuli'); }
+      };
+      tools.append(b, input);
+    });
+    tools.append(note);
+    panel.insertBefore(tools, body.nextSibling);
+    function reset() { editing = null; picked = null; note.textContent = ''; tools.hidden = false; box.value = ''; send.textContent = 'Bhejo'; }
     var clear = make('button', '', '🗑 Clear chat');
     clear.onclick = async function () {
       if (!list.length || !confirm('Saare doubts aur jawab hamesha ke liye mit jayenge. Teacher ko bhi nahi dikhenge. Mitayein?')) return;
@@ -213,9 +282,10 @@
         body.replaceChildren(make('small', '', 'Teacher ka jawab yahin aayega.'));
         list.forEach(function (d) {
           var q = bubble(d.text, true);
+          q.append(window.attachView(d));
           if (!d.answer) {
             var edit = make('button', 'gy-edit', '✏️ Edit');
-            edit.onclick = function () { editing = d.id; box.value = d.text; send.textContent = 'Save'; box.focus(); };
+            edit.onclick = function () { reset(); editing = d.id; tools.hidden = true; box.value = d.text; send.textContent = 'Save'; box.focus(); };
             q.append(document.createElement('br'), edit);
           }
           bubble(d.answer || 'Jawab abhi baaki hai');
@@ -224,11 +294,12 @@
     }
     send.onclick = async function () {
       var text = box.value.trim();
+      if (!text && picked) text = 'Photo / file wala doubt';
       if (!text || send.disabled) return;
       send.disabled = true;
       try {
         if (editing) await x.F.updateDoc(x.F.doc(x.db, 'doubts', editing), { text: text });
-        else await x.F.addDoc(x.F.collection(x.db, 'doubts'), { uid: uid, email: x.user.email, text: text, answer: '' });
+        else await x.F.addDoc(x.F.collection(x.db, 'doubts'), Object.assign({ uid: uid, email: x.user.email, text: text, answer: '' }, picked));
         reset();
         await load();
       } catch (e) { alert('Nahi hua: ' + (e.code || e.message)); }

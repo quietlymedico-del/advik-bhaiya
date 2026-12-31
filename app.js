@@ -157,7 +157,7 @@ const pages = {
       card(el('h3', { textContent: 'Notice' }), note, btn('Send', () => note.value && add(['notices'], { text: note.value }))),
       card(el('h3', { textContent: 'Doubts' }), ...doubts.filter(x => !x.answer).map(x => {
         const r = input('Answer');
-        return el('div', {}, p(x.email + ': ' + x.text), r, btn('Reply', async () => { await F.updateDoc(F.doc(db, 'doubts', x.id), { answer: r.value }); render(); }));
+        return el('div', {}, p(x.email + ': ' + x.text), window.attachView(x), r, btn('Reply', async () => { await F.updateDoc(F.doc(db, 'doubts', x.id), { answer: r.value }); render(); }));
       })),
       card(el('h3', { textContent: 'Delete' }), ...items.map(i => el('div', {}, p(i.title), btn('Delete', async () => { if (confirm('Delete ' + i.title + '?')) { await F.deleteDoc(F.doc(db, 'items', i.id)); render(); } }, 'alt'))))];
   }
