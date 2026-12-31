@@ -4,11 +4,11 @@
   var mine = meta ? meta.content : '';
   var css = document.createElement('style');
   css.textContent = [
-    '.upd{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:32px;text-align:center;background:radial-gradient(circle at 50% 30%,#3A1C00,#0A0A0A 55%,#000);color:#fff;font:600 16px/1.5 system-ui,sans-serif}',
-    '.upd img{width:104px;height:104px;border-radius:50%;box-shadow:0 0 0 3px #FF7A00,0 0 34px rgba(255,122,0,.45)}',
-    '.upd div{max-width:260px;opacity:.9}',
-    '.upd button{position:relative;overflow:hidden;margin:4px 0 0;padding:12px 34px;border:0;border-radius:40px;background:linear-gradient(135deg,#FFB266,#FF7A00 45%,#EA580C);color:#000;font:800 15px system-ui,sans-serif;letter-spacing:.6px;box-shadow:0 10px 26px rgba(255,122,0,.45)}',
-    '.upd button::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);animation:updshine 2.2s infinite}',
+    '.upd{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:32px;text-align:center;background:#fff;color:#111;font:600 16px/1.6 system-ui,sans-serif}',
+    '.upd img{width:150px;height:150px;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 0 0 4px #EA580C,0 18px 40px rgba(234,88,12,.3)}',
+    '.upd div{max-width:270px}',
+    '.upd button{position:relative;overflow:hidden;margin:0;padding:15px 52px;border:2px solid #FFD1A1;border-radius:40px;background:linear-gradient(135deg,#C2410C,#EA580C);color:#fff;font:800 16px system-ui,sans-serif;box-shadow:0 0 0 5px #FFF3E9,0 14px 30px rgba(234,88,12,.35)}',
+    '.upd button::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);animation:updshine 2.2s infinite}',
     '.upd button:active{transform:scale(.96)}',
     '.upd button[hidden]{display:none}',
     '@keyframes updshine{60%,100%{left:130%}}'
@@ -17,9 +17,9 @@
   var cover = document.createElement('div');
   cover.className = 'upd';
   var logo = document.createElement('img');
-  logo.src = 'icon-round-192.png';
+  logo.src = 'founder.jpg';
   logo.alt = '';
-  logo.onerror = function () { logo.onerror = null; logo.src = 'icon-192.png'; };
+  logo.onerror = function () { logo.onerror = null; logo.src = 'icon-round-192.png'; };
   var text = document.createElement('div');
   var btn = document.createElement('button');
   btn.textContent = '✨ Update';
