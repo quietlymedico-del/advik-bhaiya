@@ -175,6 +175,7 @@ let turn = 0, authKnown = false, registered = false, opened = false;
 async function render() {
   const mineTurn = ++turn;
   let [name, id] = location.hash.slice(1).split('/');
+  if (name === 'admin') { location.href = './admin-v2/'; return; }
   if (!pages[name]) name = 'home';
   document.body.classList.toggle('locked', ready && (!user || !registered));
   if (ready && !authKnown) return app.replaceChildren(p('Loading...'));
