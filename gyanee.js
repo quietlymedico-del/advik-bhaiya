@@ -96,8 +96,8 @@
       send.disabled = true;
       var wait = bubble('Soch raha hoon...');
       var name = await myName();
-      if (/^(h+i+|hii*|hello+|hey+|namaste)[\s!.]*$/i.test(text)) {
-        var hi = 'Hello' + (name ? ' ' + name : '') + '! Aaj kya padhna hai?';
+      if (/^(h+y+|h+i+|hii*|hello+|hey+|namaste)[\s!.]*$/i.test(text)) {
+        var hi = 'Hyy' + (name ? ' ' + name : '') + '! Kaisi chal rahi hai study?';
         history.push({ text: hi });
         wait.textContent = hi;
         send.disabled = false;
