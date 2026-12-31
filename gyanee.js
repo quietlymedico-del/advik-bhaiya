@@ -24,6 +24,23 @@
     '[data-theme=dark] #gy .me{background:#2B4590}',
     '[data-theme=dark] #gy textarea{background:#181B24;color:#E8EAF0;border-color:#2C303D}'
   ].join('');
+  css.textContent += [
+    '#gy{background:#FFF9F4}',
+    '#gy .top{flex-wrap:wrap;background:linear-gradient(135deg,#FF8A1F,#E8590C);border-radius:0 0 22px 22px;box-shadow:0 6px 18px rgba(232,89,12,.3)}',
+    '#gy .gy-head{display:flex;width:100%;align-items:center;justify-content:space-between;color:#fff;font:800 19px system-ui,sans-serif;padding:0 4px 4px}',
+    '#gy .top .gy-head button{flex:none;font-size:13px;padding:8px 14px;background:#fff;color:#C2410C}',
+    '#gy .top button{background:rgba(255,255,255,.2);color:#fff}',
+    '#gy .top button.on{background:#fff;color:#C2410C}',
+    '#gy .body .msg{background:#fff;border:1px solid #FFE0C7;border-radius:18px 18px 18px 4px;box-shadow:0 3px 10px rgba(232,89,12,.08)}',
+    '#gy .body .msg.me{background:linear-gradient(135deg,#FF8A1F,#E8590C);color:#fff;border:0;border-radius:18px 18px 4px 18px}',
+    '#gy .bar{background:#fff;border-top:1px solid #FFE0C7}',
+    '#gy .bar textarea{border:1.5px solid #FFC999;border-radius:22px}',
+    '#gy .bar button{background:linear-gradient(135deg,#FF8A1F,#E8590C);padding:13px 18px}',
+    '[data-theme=dark] #gy{background:#14100D}',
+    '[data-theme=dark] #gy .body .msg{background:#241C16;border-color:#4A2E1B}',
+    '[data-theme=dark] #gy .body .msg.me{background:#C2410C}',
+    '[data-theme=dark] #gy .bar{background:#1B1511;border-color:#4A2E1B}'
+  ].join('');
   document.head.append(css);
 
   function make(tag, cls, text) {
@@ -58,6 +75,16 @@
     cross.setAttribute('aria-label', 'Band karo');
     cross.onclick = close;
     top.append(cross);
+    var head = make('div', 'gy-head');
+    head.append(make('span', '', '✨ Gyanee AI'));
+    if (tab === 'ai') {
+      var clear = make('button', '', '🗑 Clear chat');
+      clear.onclick = function () {
+        if (chat.length && confirm('Poori chat mita dein?')) { chat = []; open('ai'); }
+      };
+      head.append(clear);
+    }
+    top.prepend(head);
     panel.append(top, body, bar);
     document.body.append(panel);
 
@@ -154,7 +181,7 @@
   fab.type = 'button';
   fab.setAttribute('aria-label', 'Gyanee AI');
   fab.innerHTML = '<span style="font-size:22px;line-height:1">✨</span><span style="font-size:11px">AI</span>';
-  fab.style.cssText = 'position:fixed;right:16px;bottom:90px;width:62px;height:62px;margin:0;padding:0;border-radius:50%;border:2px solid #F5C451;background:#0B1E4B;color:#fff;z-index:6;display:none;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(11,30,75,.4);touch-action:none;user-select:none';
+  fab.style.cssText = 'position:fixed;right:16px;bottom:90px;width:62px;height:62px;margin:0;padding:0;border-radius:50%;border:2px solid #fff;background:#E8590C;color:#fff;z-index:6;display:none;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(232,89,12,.45);touch-action:none;user-select:none';
   document.body.append(fab);
 
   function place(px, py) {
