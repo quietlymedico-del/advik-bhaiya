@@ -1,26 +1,26 @@
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-.stats div{padding:14px;border-radius:18px;background:linear-gradient(135deg,#0B1E4B,#1E3A8A);border:1px solid rgba(245,196,81,.45);color:#fff}
-.stats b{display:block;font-size:22px;color:#F5C451}.stats span{font-size:12px;opacity:.8}
-.row{margin-top:12px;padding:12px;border-radius:14px;border:1px solid rgba(125,135,160,.3);overflow-wrap:anywhere}
+.stats div{padding:14px;border-radius:18px;background:linear-gradient(135deg,#C2410C,#EA580C);border:1px solid rgba(255,227,194,.45);color:#fff}
+.stats b{display:block;font-size:22px;color:#FFE3C2}.stats span{font-size:12px;opacity:.8}
+.row{margin-top:12px;padding:12px;border-radius:14px;border:1px solid rgba(160,139,125,.3);overflow-wrap:anywhere}
 .row summary{font-weight:700;cursor:pointer}
-.sub{margin:10px 0;padding-top:10px;border-top:1px dashed rgba(125,135,160,.4)}
+.sub{margin:10px 0;padding-top:10px;border-top:1px dashed rgba(160,139,125,.4)}
 .cover.pic{padding:0!important;height:auto!important;aspect-ratio:16/9;overflow:hidden;border-radius:14px;margin-bottom:10px}
 .cover.pic img{width:100%;height:100%;object-fit:cover;display:block}
 s{opacity:.6;margin:0 6px}.off{color:#15803D;font-weight:700;font-size:12px}
 
 /* ADVIK-V2 admin premium */
-.card.adm{border-radius:20px;border:1px solid rgba(217,164,65,.35);border-left:4px solid #D9A441;box-shadow:0 10px 26px rgba(11,30,75,.09)}
-.card.adm>div:not(.stats),.card.adm .row{display:block;margin-top:12px;padding:14px;border-radius:16px;border:1px solid rgba(125,135,160,.22);background:rgba(30,58,138,.045);overflow:visible}
+.card.adm{border-radius:20px;border:1px solid rgba(255,138,31,.35);border-left:4px solid #FF8A1F;box-shadow:0 10px 26px rgba(194,65,12,.09)}
+.card.adm>div:not(.stats),.card.adm .row{display:block;margin-top:12px;padding:14px;border-radius:16px;border:1px solid rgba(160,139,125,.22);background:rgba(234,88,12,.045);overflow:visible}
 .card.adm>div:empty{display:none}
 .card.adm .row .row,.card.adm .row>div{border:0;background:none;padding:0}
-.card.adm .sub{padding:12px;border-radius:14px;border:1px dashed rgba(217,164,65,.6)}
+.card.adm .sub{padding:12px;border-radius:14px;border:1px dashed rgba(255,138,31,.6)}
 .card.adm p{margin:4px 0 10px;line-height:1.5}
 .card.adm summary{padding:4px 0}
-.card.adm button{border-radius:12px;background:linear-gradient(120deg,#0B1E4B,#24479B);color:#fff;box-shadow:0 5px 14px rgba(11,30,75,.2)}
+.card.adm button{border-radius:12px;background:linear-gradient(120deg,#C2410C,#EA580C);color:#fff;box-shadow:0 5px 14px rgba(194,65,12,.2)}
 .card.adm button.alt{background:transparent;color:#B91C1C;border:1px solid rgba(185,28,28,.45);box-shadow:none}
-.card.adm input[type=file]{border:1px dashed #D9A441}
-.card.adm .lab{color:#9A7416;text-transform:uppercase;letter-spacing:.8px;font-size:11px}
-.card.adm .noti{background:rgba(30,58,138,.045);border-radius:16px}
+.card.adm input[type=file]{border:1px dashed #FF8A1F}
+.card.adm .lab{color:#9A3412;text-transform:uppercase;letter-spacing:.8px;font-size:11px}
+.card.adm .noti{background:rgba(234,88,12,.045);border-radius:16px}
 [data-theme=dark] .card.adm{box-shadow:none}
 [data-theme=dark] .card.adm button.alt{color:#FCA5A5;border-color:#7F3B3B}
-[data-theme=dark] .card.adm .lab{color:#F5C451}
+[data-theme=dark] .card.adm .lab{color:#FFE3C2}

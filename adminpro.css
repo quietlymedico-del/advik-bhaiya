@@ -1,11 +1,11 @@
 .ap-menu h4{margin:22px 0 10px;font:700 15px Montserrat,system-ui,sans-serif}
 .ap-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.ap-grid button{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:0;padding:16px;text-align:left;background:transparent;color:inherit;border:1px solid rgba(128,128,150,.3);border-radius:16px}
+.ap-grid button{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:0;padding:16px;text-align:left;background:transparent;color:inherit;border:1px solid rgba(150,137,128,.3);border-radius:16px}
 .ap-grid i{font-style:normal;font-size:26px}
 .ap-grid em{position:absolute;top:10px;right:10px;min-width:24px;padding:2px 7px;border-radius:20px;background:#C81E1E;color:#fff;font:700 12px system-ui,sans-serif;text-align:center}
-.ap-back{background:#0B1E4B;margin:0 0 12px}
+.ap-back{background:#C2410C;margin:0 0 12px}
 .ap-menu[hidden],.ap-back[hidden],.ap-grid em[hidden],main>[hidden]{display:none!important}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stats>div{padding:14px;border-radius:16px;background:#0B1E4B;color:#fff}
-.stats b{display:block;font:800 22px Montserrat,system-ui,sans-serif;color:#F5C451}
+.stats>div{padding:14px;border-radius:16px;background:#C2410C;color:#fff}
+.stats b{display:block;font:800 22px Montserrat,system-ui,sans-serif;color:#FFE3C2}
 .stats span{font-size:12px;opacity:.8}

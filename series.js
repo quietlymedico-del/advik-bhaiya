@@ -1,9 +1,9 @@
 (function () {
   var css = document.createElement('style');
-  css.textContent = '.ts{background:linear-gradient(150deg,#0B1E4B,#1B3A8A);color:#fff;border:1px solid #F5C451;border-radius:20px;padding:20px;margin-bottom:14px;box-shadow:0 10px 24px rgba(11,30,75,.25)}' +
-    '.ts small{color:#F5C451;font-weight:800;letter-spacing:2px}.ts h3{font-size:20px;margin:10px 0 6px;color:#fff}.ts p{margin:0 0 14px;color:#C9D3F0;font-size:14px}' +
+  css.textContent = '.ts{background:linear-gradient(150deg,#C2410C,#EA580C);color:#fff;border:1px solid #FFE3C2;border-radius:20px;padding:20px;margin-bottom:14px;box-shadow:0 10px 24px rgba(194,65,12,.25)}' +
+    '.ts small{color:#FFE3C2;font-weight:800;letter-spacing:2px}.ts h3{font-size:20px;margin:10px 0 6px;color:#fff}.ts p{margin:0 0 14px;color:#EFD9CA;font-size:14px}' +
     '.ts div{display:flex;justify-content:space-between;align-items:center}.ts b{font-size:22px}' +
-    '.ts a{background:linear-gradient(135deg,#FFE29A,#F5C451 45%,#D9A441);color:#0B1E4B;border-radius:30px;padding:12px 26px;font-weight:800;text-decoration:none}';
+    '.ts a{background:linear-gradient(135deg,#FFF1E0,#FFE3C2 45%,#FF8A1F);color:#C2410C;border-radius:30px;padding:12px 26px;font-weight:800;text-decoration:none}';
   document.head.append(css);
 
   window.seriesView = function (x, body) {
@@ -35,7 +35,7 @@
 (function () {
   var css = document.createElement('style');
   css.textContent = '.tc{border:1px solid rgba(128,128,128,.3);border-radius:18px;padding:16px;margin-bottom:12px}.tc h3{margin:0 0 4px}.tc .meta{font-size:13px;opacity:.7;margin:0 0 8px}' +
-    '.tclock{position:sticky;top:56px;z-index:4;background:#0B1E4B;color:#F5C451;border-radius:14px;padding:12px;text-align:center;font-weight:800;font-size:22px;margin-bottom:12px}' +
+    '.tclock{position:sticky;top:56px;z-index:4;background:#C2410C;color:#FFE3C2;border-radius:14px;padding:12px;text-align:center;font-weight:800;font-size:22px;margin-bottom:12px}' +
     '.opt{display:flex;gap:10px;align-items:center;border:1px solid rgba(128,128,128,.3);border-radius:12px;padding:12px;margin:8px 0}.opt input{width:auto;display:inline;margin:0}.opt.ok{border-color:#15803D;background:rgba(21,128,61,.12)}.opt.no{border-color:#B91C1C;background:rgba(185,28,28,.12)}' +
     '.tform textarea{min-height:160px}';
   document.head.append(css);

@@ -14,8 +14,8 @@
     'Shuru karna hi sabse bada step hai.', 'Aaj ki padhai aaj hi.', 'Tum yahan tak aaye ho, aage bhi jaoge.'];
 
   // [aasman upar, aasman neeche, pahaad, suraj]
-  var SKIES = [['#0B1E4B', '#C2410C', '#08122E', '#F5C451'], ['#132F73', '#7FB2E5', '#0B1E4B', '#FFE29A'],
-    ['#2B1B5A', '#D9668B', '#160F33', '#FFD1A1'], ['#062F35', '#3FA58B', '#041C20', '#F5E6A1'], ['#050B1F', '#24479B', '#02050F', '#E8EEFF']];
+  var SKIES = [['#C2410C', '#C2410C', '#7C2D12', '#FFE3C2'], ['#B83A0A', '#E5A87F', '#C2410C', '#FFF1E0'],
+    ['#7C2D12', '#D9668B', '#431407', '#FFD1A1'], ['#062F35', '#3FA58B', '#041C20', '#FFE3C2'], ['#431407', '#EA580C', '#2A0E04', '#FFF1E8']];
 
   function today() { var d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); }
 
@@ -26,7 +26,7 @@
       '<rect width="360" height="200" fill="url(#g)"/><circle cx="' + sx + '" cy="78" r="30" fill="' + c[3] + '"/>' +
       '<path d="M0 160L80 100L140 148L235 70L360 165V200H0Z" fill="' + c[2] + '" opacity=".75"/>' +
       '<path d="M0 185L110 138L200 182L290 135L360 170V200H0Z" fill="' + c[2] + '"/>' +
-      '<path d="M235 70V48L255 55L235 62" stroke="#fff" stroke-width="2" fill="#F5C451"/></svg>';
+      '<path d="M235 70V48L255 55L235 62" stroke="#fff" stroke-width="2" fill="#FFE3C2"/></svg>';
     return 'data:image/svg+xml,' + encodeURIComponent(svg);
   }
 

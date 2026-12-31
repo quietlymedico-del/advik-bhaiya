@@ -109,9 +109,9 @@
     var demo = free.length ? '#item/' + free[0].id : '#courses';
     var grid = make('div', 'grid');
     [['play', 'All Classes', current || freeForMe ? '#item/' + (current || freeForMe).id : '#courses', '#E8544A'], ['clock', 'All Tests', '#test', '#D9467A'],
-     ['help', 'My Doubts', '#doubt', '#2F6FE4'], ['file', 'Notes', '#notes', '#5B5FEF'],
-     ['star', 'Free Demo', demo, '#B7791F'], ['cap', 'My Batch', '#my', '#2F855A'],
-     ['chat', 'Help', help, '#C05621'], ['user', 'Account', '#me', '#4A5568']].forEach(function (t) { grid.append(tile(t)); });
+     ['help', 'My Doubts', '#doubt', '#EA580C'], ['file', 'Notes', '#notes', '#EA580C'],
+     ['star', 'Free Demo', demo, '#C2410C'], ['cap', 'My Batch', '#my', '#2F855A'],
+     ['chat', 'Help', help, '#C05621'], ['user', 'Account', '#me', '#68564A']].forEach(function (t) { grid.append(tile(t)); });
 
     var now = new Date();
     var today = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
