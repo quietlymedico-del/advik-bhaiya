@@ -31,7 +31,7 @@ const pages = {
   async home() {
     const cls = await myClass();
     if (window.homeView) return window.homeView(ready ? await list('notices') : [], ready ? await list('items') : [], C,
-      { loggedIn: !!user, cls, orders: user && !isAdmin ? await mine('orders') : [] });
+      { loggedIn: !!user, cls, free: user ? (await F.getDoc(F.doc(db, 'users', user.uid)).catch(() => null))?.data()?.freeBatches || [] : [], orders: user && !isAdmin ? await mine('orders') : [] });
     const out = [card(h2('Start your NEET preparation'), p('Video lectures, notes and tests'), el('a', { className: 'btn', textContent: 'View courses', href: '#courses' }))];
     if (ready) for (const n of await list('notices')) out.push(card(el('h3', { textContent: 'Notice' }), p(n.text)));
     out.push(card(el('h3', { textContent: 'Our Founder' }), p(C.founder || 'Details coming soon'), p(C.about)));
@@ -45,6 +45,7 @@ const pages = {
     const snap = await F.getDoc(F.doc(db, 'items', id));
     if (!snap.exists()) return [p('Not found')];
     const it = snap.data();
+    if (user && !isAdmin && !it.price && it.type === 'course') await F.setDoc(F.doc(db, 'users', user.uid), { freeBatches: F.arrayUnion(id) }, { merge: true }).catch(() => {});
     const out = [h2(it.title), card(p(it.desc || ''), el('b', { textContent: it.price ? '₹' + it.price : 'Free' }))];
     let order = null;
     if (user && !isAdmin) { const o = await F.getDoc(F.doc(db, 'orders', user.uid + '_' + id)); order = o.exists() ? o.data() : null; }

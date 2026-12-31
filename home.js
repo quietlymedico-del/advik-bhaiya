@@ -72,7 +72,9 @@
     var courses = items.filter(function (i) { return i.type === 'course'; });
     var approved = {};
     ((mine && mine.orders) || []).forEach(function (o) { if (o.status === 'approved') approved[o.itemId] = true; });
-    var paid = courses.filter(function (i) { return i.price && approved[i.id]; });
+    var got = (mine && mine.free) || [];
+    var paid = courses.filter(function (i) { return approved[i.id] || (!i.price && got.indexOf(i.id) > -1); });
+    paid.sort(function (a, b) { return !!b.price - !!a.price; });
     // student ki class wale batch; jis batch par class set nahi hai wo sabko dikhta hai
     var myCls = (mine && mine.cls) || '';
     var t0 = new Date();
