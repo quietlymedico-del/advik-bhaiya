@@ -1,6 +1,6 @@
 /* Advik AI: Doubt page ke upar AI chat */
 (function () {
-  var URL = 'https://aapka-link.workers.dev';
+  var URL = 'https://gyanee-ai.quietlymedico.workers.dev';
   var base = window.extendPages;
   window.extendPages = function (pages, x) {
     if (base) base(pages, x);
