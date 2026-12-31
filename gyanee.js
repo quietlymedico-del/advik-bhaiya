@@ -90,7 +90,7 @@
         var r = await fetch(API, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-          body: JSON.stringify({ question: text })
+          body: JSON.stringify({ question: text, history: history.slice(-7, -1) })
         });
         var d = await r.json();
         item.text = d.answer || d.error || 'Kuch gadbad hui';
@@ -98,7 +98,7 @@
         item.text = 'AI se jud nahi paya. Thodi der me dobara try karo.';
       }
       history.push(item);
-      wait.textContent = item.text;
+      wait.textContent = item.text; body.scrollTop = body.scrollHeight;
       send.disabled = false;
     };
   }
