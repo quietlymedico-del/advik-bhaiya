@@ -50,6 +50,7 @@ const pages = {
     let order = null;
     if (user && !isAdmin) { const o = await F.getDoc(F.doc(db, 'orders', user.uid + '_' + id)); order = o.exists() ? o.data() : null; }
     if (isAdmin || !it.price || order?.status === 'approved') {
+      if (it.type === 'test') return window.testView({ el, btn, input, F, db, isAdmin, render }, id, it.title, (await list('items', id, 'lessons')).sort((a, b) => a.at - b.at));
       const lessons = await list('items', id, 'lessons');
       if (!lessons.length) out.push(p('Content coming soon'));
       if (lessons.length) out.splice(0, out.length, window.classesView(id, lessons.sort((a, b) => a.at - b.at)));
