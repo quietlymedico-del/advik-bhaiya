@@ -1,34 +1,139 @@
 <!doctype html>
-<html lang="hi-Latn">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Advik Bhaiya 2.0</title>
+<script>
+(function () {
+  var mq = matchMedia('(prefers-color-scheme: dark)');
+  window.getTheme = function () { try { return localStorage.getItem('theme') || 'system'; } catch (e) { return window.pickedTheme || 'system'; } };
+  function apply() {
+    var t = window.getTheme();
+    document.documentElement.dataset.theme = t === 'dark' || (t === 'system' && mq.matches) ? 'dark' : 'light';
+  }
+  window.setTheme = function (t) { window.pickedTheme = t; try { localStorage.setItem('theme', t); } catch (e) {} apply(); };
+  mq.addEventListener('change', apply);
+  apply();
+})();
+</script>
+<meta name="app-version" content="1798638158">
+<title>Advik Bhaiya 2.2</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="icon-round-192.png">
 <meta name="theme-color" content="#0B1E4B">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#F6F7FB;color:#0B1E4B;font-family:system-ui,sans-serif}
-header{background:#0B1E4B;color:#fff;padding:14px;display:flex;gap:12px;align-items:center}
-header img{border-radius:50%}h1{font-size:19px;margin:0}h2{font-size:17px}h3{font-size:15px;margin:0 0 6px}
-main{max-width:480px;margin:auto;padding:14px 14px 90px}
-.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;overflow-wrap:anywhere}
+body{margin:0;background:#fff;color:#14213D;font-family:system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0B1E4B;color:#fff;padding:10px 16px;display:flex;gap:12px;align-items:center}
+header img{border-radius:50%}header h1{flex:1;font-size:17px;margin:0}
+header a,#bell{color:#fff;background:none;border:0;padding:4px;margin:0;font-size:22px;text-decoration:none}
+h2{font-size:19px;margin:26px 0 12px}h3{font-size:15px;margin:0 0 6px}
+main{max-width:480px;margin:auto;padding:14px 14px 100px}
+.card{background:#fff;border:1px solid #E3E5EC;border-radius:14px;padding:16px;margin-bottom:12px;overflow-wrap:anywhere}
 button,.btn{display:inline-block;background:#C2410C;color:#fff;border:0;border-radius:10px;padding:13px 18px;margin:4px 4px 0 0;font:600 15px system-ui,sans-serif;text-decoration:none}
 button.alt{background:#0B1E4B}
 input,select,textarea{display:block;width:100%;padding:12px;margin:6px 0;border:1px solid #C5CADB;border-radius:10px;font:15px system-ui,sans-serif}
 a{color:#9A3412}a.btn{color:#fff}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;display:flex}
-nav a{flex:1;text-align:center;padding:18px 0;color:#0B1E4B;text-decoration:none;font-weight:600;font-size:13px}
+.batch{background:#0B1E4B;color:#fff;margin:-14px -14px 0;padding:18px}
+.batch small{opacity:.7;letter-spacing:1px}.batch b{display:block;font-size:22px;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 6px;padding-top:18px}
+.grid:not(.open) a:nth-child(n+5),.zone:not(.open) a:nth-child(n+4){display:none}
+.grid a{text-align:center;text-decoration:none;color:#333;font-size:12px;font-weight:600}
+.grid i{display:flex;align-items:center;justify-content:center;width:60px;height:60px;margin:0 auto 8px;border-radius:20px;background:#F5F6F8;font-style:normal;font-weight:800;font-size:26px}
+button.more{display:block;margin:16px auto 0;background:#F5F6F8;color:#14213D;border-radius:30px}
+.event{display:flex;align-items:center;gap:12px;border:1px solid #DADCE3;border-radius:16px;padding:10px;margin-bottom:10px;text-decoration:none;color:#14213D}
+.event i{display:flex;align-items:center;justify-content:center;flex:none;width:64px;height:64px;border-radius:10px;background:#D6F5E0;color:#E8382F;font-style:normal;font-size:24px}
+.event div{flex:1;min-width:0}.event small,.event b{display:block}.event b{margin-top:4px;overflow-wrap:anywhere}
+.event.empty{justify-content:center;padding:18px;color:#666}
+button.outline{width:100%;margin:2px 0 10px;background:#fff;color:#4F46E5;border:1px solid #4F46E5}
+.week:not(.open){display:none}
+.zone{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.zone a{border:1px solid #ECEDF1;border-radius:14px;padding:16px 4px;text-align:center;text-decoration:none;color:#333;font-size:14px}
+.zone i{display:block;font-style:normal;font-size:28px;margin-bottom:10px}
+.banner{display:block;margin-top:26px;border-radius:16px;padding:22px;background:linear-gradient(120deg,#0B1E4B,#C2410C);color:#fff;text-decoration:none}
+.banner small,.banner b,.banner span{display:block}.banner b{font-size:22px;margin:8px 0 14px}
+.row{display:flex;gap:14px;overflow-x:auto;padding-bottom:6px}
+.prod{flex:0 0 82%;border:1px solid #DADCE3;border-radius:18px;padding:12px}
+.prod p{font-size:13px;color:#666;margin:0 0 10px}
+.cover{display:flex;align-items:center;justify-content:center;text-align:center;height:120px;border-radius:12px;margin-bottom:10px;padding:10px;background:#E8F7DD;color:#24561B;font-weight:800;font-size:20px;overflow:hidden}
+.buy{display:flex;justify-content:space-between;align-items:center}
+.buy b{font-size:19px}.buy a.dark{background:#1C2126;color:#fff;border-radius:10px;padding:12px 24px;text-decoration:none;font-weight:600}
+.slogan{margin:24px -14px 0;padding:30px 18px;background:#EEF0F3;color:#777;font-size:22px;font-weight:700}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;display:flex;z-index:5}
+nav a{flex:1;text-align:center;padding:8px 0 12px;color:#8A8F98;text-decoration:none;font-weight:600;font-size:12px;border-top:3px solid transparent}
+nav i{display:block;font-style:normal;font-size:20px;margin-bottom:3px;filter:grayscale(1)}
+nav a.on{color:#111;border-top-color:#111}nav a.on i{filter:none}
+body{-webkit-font-smoothing:antialiased;letter-spacing:.1px}
+header svg{width:24px;height:24px;display:block}
+.batch{margin-bottom:0;padding:14px 18px 22px;border-radius:0 0 22px 22px}
+.batch b{font-size:20px}
+.grid i,.zone i{filter:none}
+.grid svg{width:28px;height:28px}
+.grid i{width:58px;height:58px;border-radius:18px}
+.zone i{color:#4F46E5}.zone svg{width:28px;height:28px}
+.zone a{font-weight:600;font-size:13px}
+h2{font-size:17px;font-weight:700}
+nav svg{width:22px;height:22px}
+nav i{filter:none}
+.founder{display:block;width:170px;height:170px;border-radius:50%;object-fit:cover;margin:4px auto 14px}
+.fcard{margin-top:28px;padding:28px 20px;border-radius:22px;text-align:center;color:#fff;background:linear-gradient(160deg,#0B1E4B,#132F73);font-family:Montserrat,system-ui,sans-serif;box-shadow:0 10px 28px rgba(11,30,75,.28)}
+.fcard small{display:block;color:#F5C451;font-weight:800;font-size:12px;letter-spacing:3px}
+.fcard img{display:block;width:168px;height:168px;object-fit:cover;border-radius:50%;margin:18px auto;border:3px solid #F5C451;box-shadow:0 0 0 7px rgba(245,196,81,.16)}
+.fcard h3{font-size:27px;font-weight:800;margin:0}
+.frole{color:#B9C6EA;font-weight:600;font-size:13px;margin-top:6px}
+.fcard p{font-weight:600;font-size:15px;line-height:1.65;margin:18px 0;padding-top:18px;border-top:1px solid rgba(255,255,255,.16);overflow-wrap:anywhere}
+.ftags{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.ftags span{border:1px solid rgba(245,196,81,.55);border-radius:30px;padding:7px 12px;font-size:12px;font-weight:700}
+.pick{display:flex;align-items:center;gap:10px;background:none;padding:6px 0 0;margin:0;font-size:20px;text-align:left}
+.pick span{font-size:22px}
+.batches{display:none;flex-direction:column;gap:8px;margin-top:10px;padding:14px;border:1px solid #E3E5EC;border-radius:16px}
+.batches.open{display:flex}.batches h4{margin:6px 0 0;font-size:13px;color:#7A8090}.batches p{margin:0;font-size:14px;color:#7A8090}
+.batches a{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px;border:1px solid #E3E5EC;border-radius:12px;color:inherit;text-decoration:none;font-weight:600}
+.batches em{font-style:normal;font-size:11px;font-weight:800;color:#C2410C}
+:root[data-theme=dark]{color-scheme:dark}
+[data-theme=dark] body,[data-theme=dark] nav{background:#0F1117;color:#E8EAF0}
+[data-theme=dark] :is(.card,.event,.zone a,.prod,.batches,.batches a,input,select,textarea){background:#181B24;color:#E8EAF0;border-color:#2C303D}
+[data-theme=dark] :is(.grid a,.zone a,h2){color:#E8EAF0}
+[data-theme=dark] :is(.grid i,button.more,.slogan){background:#20242F;color:#E8EAF0}
+[data-theme=dark] .grid i{color:#E8EAF0}
+[data-theme=dark] :is(.prod p,.event.empty,.slogan){color:#A4AABB}
+[data-theme=dark] button.outline{background:transparent;color:#A5A0FF;border-color:#A5A0FF}
+[data-theme=dark] .buy a.dark{background:#E8EAF0;color:#111}
+[data-theme=dark] .cover{background:#1E3320;color:#BDE8AE}
+[data-theme=dark] a{color:#FDBA74}
+[data-theme=dark] :is(a.btn,.banner,header a,.grid a,.zone a,.batches a){color:#fff}
+[data-theme=dark] a.event{color:#E8EAF0}
+[data-theme=dark] nav{border-color:#2C303D}
+[data-theme=dark] nav a{color:#8A8F98}
+[data-theme=dark] nav a.on{color:#fff;border-top-color:#fff}
+[data-theme=dark] :is(.zone i){color:#A5A0FF}
 </style>
+<link rel="stylesheet" href="premium.css?v=1798638158">
+<link rel="stylesheet" href="footer.css?v=1798638158">
+<link rel="stylesheet" href="chat.css?v=1798638158">
+<link rel="stylesheet" href="admin.css?v=1798638158">
+<link rel="stylesheet" href="login.css?v=1798638158">
+<link rel="stylesheet" href="adminpro.css?v=1798638158">
 </head>
 <body>
-<header><img src="icon-192.png" alt="Advik Bhaiya logo" width="50" height="50"><div><h1>Advik Bhaiya 2.0</h1><div>NEET Class 11 aur 12</div></div></header>
+<header><a href="#me" aria-label="Account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h13"/></svg></a><img src="icon-192.png" alt="Advik Bhaiya logo" width="36" height="36"><h1>Advik Bhaiya 2.2</h1><button id="bell" aria-label="Updates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg></button></header>
 <main id="app"></main>
-<nav><a href="#home">Home</a><a href="#courses">Courses</a><a href="#notes">Notes</a><a href="#test">Test</a><a href="#me">Account</a></nav>
-<script src="config.js"></script>
-<script src="home.js?v=3"></script>
-<script type="module" src="app.js?v=2"></script>
-<script src="player.js"></script>
+<footer class="pfoot"><div class="links"><a href="contact.html">Contact Us</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refund.html">Refund Policy</a></div><small>© 2026 Advik Bhaiya 2.2</small></footer>
+<nav><a href="#home"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zv14"/></svg></i>Study</a><a href="#doubt"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg></i>Doubt</a><a href="#courses"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5"/></svg></i>Batches</a><a href="#test"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></i>Test</a><a href="#notes"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6"/></svg></i>Store</a></nav>
+<script src="config.js?v=1798638158"></script>
+<script src="home.js?v=11"></script>
+<script src="classes.js?v=1798638158"></script>
+<script src="places.js?v=1798638158"></script>
+<script src="sections.js?v=1798638158"></script>
+<script src="chat.js?v=1798638158"></script>
+<script src="admin.js?v=1798638158"></script>
+<script src="footer.js?v=1798638158"></script>
+<script src="ideals.js?v=1798638158"></script>
+<script src="login.js?v=1798638158"></script>
+<script src="adminpro.js?v=1798638158"></script>
+<script type="module" src="app.js?v=4"></script>
+<script src="player.js?v=1798638158"></script>
+<script src="update.js?v=1798638158"></script>
 </body>
 </html>
