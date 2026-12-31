@@ -21,8 +21,6 @@
     function quiet() {
       if (!box.classList.contains('gy-full') && box.textContent.indexOf('Awaaz chalu (') > -1 && box.onclick) box.onclick();
     }
-    quiet();
-    new MutationObserver(quiet).observe(box, { attributes: true, attributeFilter: ['class'] });
   }
 
   new MutationObserver(function () { setTimeout(setup, 300); }).observe(document.body, { childList: true });

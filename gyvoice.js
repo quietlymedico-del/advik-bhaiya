@@ -16,12 +16,20 @@
   function say(text) {
     if (!synth) return;
     stop();
-    var u = new SpeechSynthesisUtterance(text.replace(/[*#_`\u2600-\u27BF]|[\uD800-\uDFFF]/g, ''));
-    u.lang = 'hi-IN';
-    u.onstart = function () { current = u; face.classList.add('talk'); };
-    u.onend = u.onerror = function () { if (current === u) face.classList.remove('talk'); };
-    synth.speak(u);
+    var clean = text.replace(/https?:\/\/\S+/g, '').replace(/[*#_`\u2600-\u27BF]|[\uD800-\uDFFF]/g, '');
+    var parts = clean.match(/[^।?!\n.]{1,160}([।?!\n.]+|\s|$)|\S{1,160}/g) || [];
+    parts.forEach(function (t) {
+      if (!t.trim()) return;
+      var u = new SpeechSynthesisUtterance(t);
+      u.lang = 'hi-IN';
+      u.onstart = function () { face.classList.add('talk'); };
+      u.onend = u.onerror = function () { if (!synth.pending && !synth.speaking) face.classList.remove('talk'); };
+      synth.speak(u);
+    });
   }
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('#gy .body .msg')) stop();
+  });
 
   function setup() {
     var panel = document.getElementById('gy');
