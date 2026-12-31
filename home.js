@@ -97,6 +97,8 @@
       });
       pick.onclick = function () { pick.setAttribute('aria-expanded', menu.classList.toggle('open')); };
       batch.append(make('small', '', 'YOUR BATCH'), pick);
+    } else {
+      var buy = to('#courses', 'pick'); buy.style.cssText = 'display:flex;color:#fff;text-decoration:none'; buy.append(make('b', '', 'Buy a batch to learn'), make('span', '', '›')); batch.append(make('small', '', 'YOUR BATCH'), buy);
     }
     var freeForMe = forMe.filter(function (i) { return !i.price; })[0];
 
@@ -134,7 +136,7 @@
     }
 
     // batch nahi khareeda to upar wala batch section nahi dikhta
-    var out = current ? [batch, menu] : [];
+    var out = current ? [batch, menu] : [batch];
     out.push(grid, toggle(grid, 'open'));
 
     var todays = classes.filter(function (c) { return c.day === today; });
