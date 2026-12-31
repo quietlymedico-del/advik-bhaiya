@@ -1,6 +1,6 @@
 (function () {
   var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  var COMPANY = 'Advik Bhaiya 2.2';
+  var COMPANY = 'Advik Bhaiya 2.0';
   var tab = 'Overview', find = '';
   var css = document.createElement('style');
   css.textContent = '.pro{font-family:Montserrat,system-ui,sans-serif}.phead{background:linear-gradient(135deg,#0B1E4B,#1B3A8A);color:#fff;border-radius:20px;padding:20px;border-bottom:4px solid #F5C451;margin-bottom:12px}.phead small{color:#F5C451;font-weight:800;letter-spacing:2px}.phead b{display:block;font-size:22px;margin-top:6px}' +
