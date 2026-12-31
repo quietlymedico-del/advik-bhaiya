@@ -71,6 +71,17 @@
     else teacher(body, box, send, bubble);
   }
 
+  async function myName() {
+    var list = ['users', 'students'];
+    for (var i = 0; i < list.length; i++) {
+      try {
+        var d = (await x.F.getDoc(x.F.doc(x.db, list[i], x.user.uid))).data();
+        if (d && d.name) return d.name;
+      } catch (e) {}
+    }
+    return x.user.displayName || '';
+  }
+
   function ai(body, box, send, bubble) {
     box.placeholder = 'Gyanee AI se pucho';
     body.append(make('small', '', 'Ye AI hai, galat ho sakta hai. NCERT ya teacher se check karo.'));
@@ -84,13 +95,21 @@
       box.value = '';
       send.disabled = true;
       var wait = bubble('Soch raha hoon...');
+      var name = await myName();
+      if (/^(h+i+|hii*|hello+|hey+|namaste)[\s!.]*$/i.test(text)) {
+        var hi = 'Hello' + (name ? ' ' + name : '') + '! Aaj kya padhna hai?';
+        history.push({ text: hi });
+        wait.textContent = hi;
+        send.disabled = false;
+        return;
+      }
       var item = { text: '' };
       try {
         var token = await x.user.getIdToken();
         var r = await fetch(API, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-          body: JSON.stringify({ question: text, history: history.slice(-7, -1) })
+          body: JSON.stringify({ question: text, history: history.slice(-7, -1), name: name })
         });
         var d = await r.json();
         item.text = d.answer || d.error || 'Kuch gadbad hui';
