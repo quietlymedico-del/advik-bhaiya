@@ -2,7 +2,7 @@
   if (!(window.SpeechRecognition || window.webkitSpeechRecognition) || !window.speechSynthesis) return;
   var css = document.createElement('style');
   css.textContent = '#gy .gy-voice:not(.gy-full){display:none}'
-    + '#gy .bar .gy-mic{font-size:0;width:48px;height:48px;border:0;background:url(ai-mascot.png) center/cover no-repeat}';
+    + '#gy .bar .gy-mic{font-size:0!important;color:transparent!important;text-shadow:none!important;overflow:hidden;width:48px;height:48px;border:0;background:url(ai-mascot.png) center/cover no-repeat}';
   document.head.append(css);
 
   document.addEventListener('click', function (e) {
