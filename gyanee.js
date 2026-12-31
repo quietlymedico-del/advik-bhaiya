@@ -73,6 +73,7 @@
     '#gy .bar textarea,[data-theme=dark] #gy textarea{background:transparent;color:#111}',
     '#gy .bar button{background:linear-gradient(135deg,#C2410C,#EA580C);color:#fff}'
   ].join('');
+  css.textContent += '#gy .gy-switch button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px}#gy .gy-pic{width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid #FFD1A1}';
   document.head.append(css);
 
   function make(tag, cls, text) {
@@ -102,13 +103,16 @@
     }
     tabBtn('ai', 'Gyanee AI', function () { open('ai'); });
     tabBtn('teacher', 'Teacher', function () { open('teacher'); });
-    tabBtn('support', 'Support Team', function () { if (x.isAdmin) { close(); location.hash = '#admin'; } else open('support'); });
+    var pic = make('img', 'gy-pic');
+    pic.src = 'founder.jpg';
+    pic.alt = '';
+    top.lastChild.prepend(pic);
     var cross = make('button', 'x', '✕');
     cross.setAttribute('aria-label', 'Band karo');
     cross.onclick = close;
     top.append(cross);
     var head = make('div', 'gy-head');
-    head.append(make('span', '', tab === 'ai' ? '✨ Gyanee AI' : tab === 'teacher' ? '🎓 Teacher' : '💬 Support Team'));
+    head.append(make('span', '', tab === 'ai' ? '✨ Gyanee AI' : '🎓 Teacher'));
     if (tab === 'ai') {
       var clear = make('button', '', '🗑 Clear chat');
       clear.onclick = function () {
@@ -130,7 +134,6 @@
       return m;
     }
     if (tab === 'ai') ai(body, box, send, bubble);
-    else if (tab === 'support') support(body, box, send, bubble);
     else teacher(body, box, send, bubble);
   }
 
@@ -210,31 +213,6 @@
       send.disabled = false;
     };
     await load();
-  }
-
-  function support(body, box, send, bubble) {
-    box.placeholder = 'Support Team ko likho';
-    box.maxLength = 500;
-    var uid = x.user.uid, ref = x.F.doc(x.db, 'chats', uid), msgs = x.F.collection(x.db, 'chats', uid, 'messages');
-    body.append(make('small', '', 'Loading...'));
-    off = x.F.onSnapshot(x.F.query(msgs, x.F.orderBy('at'), x.F.limitToLast(100)), function (snap) {
-      body.replaceChildren(make('small', '', 'Sirf zaroori baat ke liye. Jawab yahin aayega.'));
-      var last;
-      snap.docs.forEach(function (d) { last = d.data(); bubble(last.text, last.from === 'user'); });
-      if (last && last.from !== 'user') x.F.setDoc(ref, { userUnread: false }, { merge: true }).catch(function () {});
-    }, function () { body.replaceChildren(make('small', '', 'Chat load nahi hui. Net check karo.')); });
-    send.onclick = async function () {
-      var text = box.value.trim();
-      if (!text || send.disabled) return;
-      send.disabled = true;
-      try {
-        var at = Date.now();
-        await x.F.addDoc(msgs, { from: 'user', text: text, at: at });
-        await x.F.setDoc(ref, { last: text.slice(0, 80), at: at, adminUnread: true, email: x.user.email, name: x.user.displayName || x.user.email.split('@')[0] }, { merge: true });
-        box.value = '';
-      } catch (e) { alert('Message nahi gaya, dobara try karo'); }
-      send.disabled = false;
-    };
   }
 
   // gol button
