@@ -32,7 +32,7 @@ window.extendPages = function (pages, x) {
   pages.courses = async function () {
     var all = await courses(), cls = x.isAdmin ? '' : await x.myClass();
     return [h2('Batches'), tabs(['Online', 'Test Series'], function (n, body) {
-      if (n === 'Test Series') return body.append(card(p('Practice tests'), el('a', { className: 'btn', textContent: 'Start test', href: '#test' })));
+      if (n === 'Test Series') return window.seriesView(x, body);
       all.filter(function (i) { return left(i) >= 0 && (!i.cls || !cls || i.cls.split(',').indexOf(cls) > -1); }).forEach(function (i) { body.append(batchCard(i, i.price ? 'Buy Now' : 'View')); });
     })];
   };

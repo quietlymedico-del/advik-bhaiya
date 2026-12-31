@@ -126,7 +126,7 @@ const pages = {
     if (!isAdmin) return [p('Admin only')];
     const items = await list('items'), orders = await list('orders'), doubts = await list('doubts');
     const t = input('Name'), d = input('Details'), pr = input('Price (0 = free)', 'number');
-    const type = el('select', { ariaLabel: 'Type' }, el('option', { value: 'course', textContent: 'Course' }), el('option', { value: 'notes', textContent: 'Notes' }));
+    const type = el('select', { ariaLabel: 'Type' }, el('option', { value: 'course', textContent: 'Course' }), el('option', { value: 'notes', textContent: 'Notes' }), el('option', { value: 'test', textContent: 'Test Series' }));
     const sel = el('select', { ariaLabel: 'Course or notes' }, ...items.map(i => el('option', { value: i.id, textContent: i.title })));
     const lt = input('Lecture / PDF name'), lu = input('Link (https://...)', 'url');
     const dur = input('Duration (e.g. 1h 12m, optional)');
