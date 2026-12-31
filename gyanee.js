@@ -242,7 +242,7 @@
   fab.type = 'button';
   fab.setAttribute('aria-label', 'Gyanee AI');
   fab.innerHTML = '<span style="font-size:22px;line-height:1">✨</span><span style="font-size:11px">AI</span>';
-  fab.style.cssText = 'position:fixed;right:16px;bottom:90px;width:62px;height:62px;margin:0;padding:0;border-radius:50%;border:2px solid #fff;background:#E8590C;color:#fff;z-index:6;display:none;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(232,89,12,.45);touch-action:none;user-select:none';
+  fab.style.cssText = 'position:fixed;right:16px;bottom:90px;width:62px;height:62px;margin:0;padding:0;border-radius:50%;border:2px solid #fff;background:#000;color:#fff;z-index:6;display:none;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.4);touch-action:none;user-select:none';
   document.body.append(fab);
 
   function place(px, py) {
