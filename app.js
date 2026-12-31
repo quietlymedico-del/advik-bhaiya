@@ -19,13 +19,19 @@ const wa = text => C.whatsapp ? link('Send on WhatsApp', 'https://wa.me/' + C.wh
 const list = async (...path) => (await F.getDocs(F.collection(db, ...path))).docs.map(d => ({ id: d.id, ...d.data() }));
 const mine = async name => (await F.getDocs(F.query(F.collection(db, name), F.where('uid', '==', user.uid)))).docs.map(d => ({ id: d.id, ...d.data() }));
 
-const ctx = () => ({ F, A, auth, db, user, el, btn, input, list, mine, render });
+// student ki class: pehle profile, warna registration wali
+const myClass = async () => {
+  if (user) for (const col of ['users', 'students']) {
+    try { const c = (await F.getDoc(F.doc(db, col, user.uid))).data()?.cls; if (c) return c; } catch (e) {}
+  }
+  return '';
+};
 
 const pages = {
   async home() {
-    const all = ready ? await list('items') : [];
-    if (window.homeView) return window.homeView((ready ? await list('notices') : []).concat(window.weekly ? window.weekly(all) : []), all, C,
-      { loggedIn: !!user, orders: user && !isAdmin ? await mine('orders') : [] });
+    const cls = await myClass();
+    if (window.homeView) return window.homeView(ready ? await list('notices') : [], ready ? await list('items') : [], C,
+      { loggedIn: !!user, cls, orders: user && !isAdmin ? await mine('orders') : [] });
     const out = [card(h2('Start your NEET preparation'), p('Video lectures, notes and tests'), el('a', { className: 'btn', textContent: 'View courses', href: '#courses' }))];
     if (ready) for (const n of await list('notices')) out.push(card(el('h3', { textContent: 'Notice' }), p(n.text)));
     out.push(card(el('h3', { textContent: 'Our Founder' }), p(C.founder || 'Details coming soon'), p(C.about)));
@@ -39,21 +45,19 @@ const pages = {
     const snap = await F.getDoc(F.doc(db, 'items', id));
     if (!snap.exists()) return [p('Not found')];
     const it = snap.data();
-    const out = [h2(it.title), card(p(it.desc || ''), el('b', { textContent: it.price ? '₹' + it.price : 'Free' })), ...window.scheduleCards(ctx(), it)];
+    const out = [h2(it.title), card(p(it.desc || ''), el('b', { textContent: it.price ? '₹' + it.price : 'Free' }))];
     let order = null;
     if (user && !isAdmin) { const o = await F.getDoc(F.doc(db, 'orders', user.uid + '_' + id)); order = o.exists() ? o.data() : null; }
     if (isAdmin || !it.price || order?.status === 'approved') {
       const lessons = await list('items', id, 'lessons');
       if (!lessons.length) out.push(p('Content coming soon'));
-      for (const l of lessons.sort((a, b) => a.at - b.at)) out.push(card(el('h3', { textContent: l.title }), link('Open', l.url)));
+      if (lessons.length) out.splice(0, out.length, window.classesView(id, lessons.sort((a, b) => a.at - b.at)));
     } else if (!user) {
       out.push(card(p('Please log in to buy'), el('a', { className: 'btn', textContent: 'Login', href: '#me' })));
     } else if (order) {
       out.push(card(p('Your payment is being verified. The content will unlock once approved.'), wa(`Payment: ${it.title}, UTR ${order.utr}, ${user.email}`)));
     } else if (!C.whatsapp) {
       out.push(card(p('Payments are currently closed. A contact number has not been added yet.')));
-    } else if (await F.getDoc(F.doc(db, 'students', user.uid)).then(s => !s.exists()).catch(() => false)) {
-      out.push(card(p('Save your name and mobile number before paying.'), el('a', { className: 'btn', textContent: 'Complete profile', href: '#me' })));
     } else {
       const utr = input('12-digit UTR number (after payment)', 'text');
       out.push(card(el('h3', { textContent: `Pay ₹${it.price}` }),
@@ -63,7 +67,7 @@ const pages = {
         utr,
         btn('I have paid', async () => {
           if (!/^\d{12}$/.test(utr.value.trim())) return alert('Enter the 12-digit UTR');
-          await F.setDoc(F.doc(db, 'orders', user.uid + '_' + id), { uid: user.uid, email: user.email, itemId: id, title: it.title, price: it.price, utr: utr.value.trim(), status: 'pending', at: Date.now() });
+          await F.setDoc(F.doc(db, 'orders', user.uid + '_' + id), { uid: user.uid, email: user.email, itemId: id, title: it.title, price: it.price, utr: utr.value.trim(), status: 'pending' });
           render();
         })));
     }
@@ -105,10 +109,9 @@ const pages = {
     const themeCard = card(el('h3', { textContent: 'Theme' }), theme);
     if (user) {
       const orders = isAdmin ? [] : await mine('orders');
-      return [h2('Account'), card(p(user.email),
+      return [h2('Account'), card(p((await F.getDoc(F.doc(db, 'users', user.uid))).data()?.name || user.displayName || user.email.split('@')[0]),
         isAdmin ? el('a', { className: 'btn', textContent: 'Admin panel', href: '#admin' }) : null,
         btn('Logout', () => A.signOut(auth), 'alt')),
-        ...(isAdmin ? [] : await window.accountView(ctx())),
         ...orders.map(o => card(el('h3', { textContent: o.title }), p(o.status === 'approved' ? 'Active' : 'Being verified'), el('a', { textContent: 'Open', href: '#item/' + o.itemId }))), themeCard];
     }
     const em = input('Email', 'email'), pw = input('Password (at least 6 characters)', 'password');
@@ -120,9 +123,45 @@ const pages = {
 
   async admin() {
     if (!isAdmin) return [p('Admin only')];
-    return window.adminView(ctx());
+    const items = await list('items'), orders = await list('orders'), doubts = await list('doubts');
+    const t = input('Name'), d = input('Details'), pr = input('Price (0 = free)', 'number');
+    const type = el('select', { ariaLabel: 'Type' }, el('option', { value: 'course', textContent: 'Course' }), el('option', { value: 'notes', textContent: 'Notes' }));
+    const sel = el('select', { ariaLabel: 'Course or notes' }, ...items.map(i => el('option', { value: i.id, textContent: i.title })));
+    const lt = input('Lecture / PDF name'), lu = input('Link (https://...)', 'url');
+    const dur = input('Duration (e.g. 1h 12m, optional)');
+    const sub = input('Subject (empty = Resources)'), ch = input('Chapter or folder name'), kind = el('select', { ariaLabel: 'Content type' }, ...[['lecture', 'Lecture'], ['notes', 'Notes'], ['dpp', 'DPP'], ['material', 'Study Material'], ['book', 'Digital Book']].map(([value, textContent]) => el('option', { value, textContent })));
+    sub.value = window.lastSub || ''; ch.value = window.lastCh || '';
+    const q = input('Question'), o = [1, 2, 3, 4].map(n => input('Option ' + n)), ans = input('Correct option number (1-4)', 'number');
+    const note = input('Write a notice');
+    const add = async (col, data) => { await F.addDoc(F.collection(db, ...col), data); alert('Added'); render(); };
+    return [h2('Admin panel'),
+      card(el('h3', { textContent: 'Pending payments (verify in your bank before approving)' }),
+        ...orders.filter(x => x.status === 'pending').map(x => el('div', {}, p(`${x.email}: ${x.title}, ₹${x.price}, UTR ${x.utr}`),
+          btn('Approve', async () => { await F.updateDoc(F.doc(db, 'orders', x.id), { status: 'approved' }); render(); }),
+          btn('Reject', async () => { await F.deleteDoc(F.doc(db, 'orders', x.id)); render(); }, 'alt')))),
+      card(el('h3', { textContent: 'New course / notes' }), t, d, pr, type, btn('Add', () => {
+        if (!t.value || pr.value === '' || +pr.value < 0) return alert('Enter a name and price');
+        return add(['items'], { title: t.value, desc: d.value, price: +pr.value, type: type.value });
+      })),
+      card(el('h3', { textContent: 'Add video / PDF' }), sel, sub, ch, kind, lt, dur, lu, btn('Add', () => {
+        if (!sel.value || !lt.value || !/^https:\/\//.test(lu.value)) return alert('Fill in all fields');
+        return add(['items', sel.value, 'lessons'], { title: lt.value, url: lu.value, at: Date.now(), subject: (window.lastSub = sub.value.trim()), chapter: (window.lastCh = ch.value.trim()), kind: kind.value, duration: dur.value.trim() });
+      })),
+      card(el('h3', { textContent: 'Test question' }), q, ...o, ans, btn('Add', () => {
+        const options = o.map(x => x.value).filter(Boolean), a = +ans.value - 1;
+        if (!q.value || options.length < 2 || !(a >= 0 && a < options.length)) return alert('Fill this in correctly');
+        return add(['questions'], { q: q.value, options, answer: a });
+      })),
+      card(el('h3', { textContent: 'Notice' }), note, btn('Send', () => note.value && add(['notices'], { text: note.value }))),
+      card(el('h3', { textContent: 'Doubts' }), ...doubts.filter(x => !x.answer).map(x => {
+        const r = input('Answer');
+        return el('div', {}, p(x.email + ': ' + x.text), r, btn('Reply', async () => { await F.updateDoc(F.doc(db, 'doubts', x.id), { answer: r.value }); render(); }));
+      })),
+      card(el('h3', { textContent: 'Delete' }), ...items.map(i => el('div', {}, p(i.title), btn('Delete', async () => { if (confirm('Delete ' + i.title + '?')) { await F.deleteDoc(F.doc(db, 'items', i.id)); render(); } }, 'alt'))))];
   }
 };
+
+window.extendPages?.(pages, { el, card, p, h2, input, btn, C, list, mine, myClass, render, get user() { return user; }, get isAdmin() { return isAdmin; }, get db() { return db; }, get F() { return F; }, get A() { return A; }, get auth() { return auth; }, done() { registered = true; if (location.hash === '#home') render(); else location.hash = '#home'; }, logout: () => A.signOut(auth) });
 
 async function shop(type, title) {
   if (!ready) return [h2(title), card(p('Setup pending'))];
@@ -130,11 +169,26 @@ async function shop(type, title) {
   return [h2(title), ...(items.length ? items.map(i => card(el('h3', { textContent: i.title }), p(i.price ? '₹' + i.price : 'Free'), el('a', { className: 'btn', textContent: 'View', href: '#item/' + i.id }))) : [p('Coming soon')])];
 }
 
-let turn = 0;
+let turn = 0, authKnown = false, registered = false, opened = false;
 async function render() {
   const mineTurn = ++turn;
   let [name, id] = location.hash.slice(1).split('/');
   if (!pages[name]) name = 'home';
+  document.body.classList.toggle('locked', ready && (!user || !registered));
+  if (ready && !authKnown) return app.replaceChildren(p('Loading...'));
+  if (ready && !user) name = 'me';
+  else if (ready && !registered) name = 'register';
+  else if (name === 'register') name = 'home';
+  // app khulte hi: jisne batch nahi khareeda wo seedha Batches page par
+  if (ready && user && registered && !opened) {
+    opened = true;
+    if (name === 'home' && !isAdmin) {
+      try {
+        if (!(await mine('orders')).some(o => o.status === 'approved')) return location.replace('#courses');
+      } catch (e) {}
+      if (mineTurn !== turn) return;
+    }
+  }
   let out;
   if (!ready && ['item', 'doubt', 'me', 'admin'].includes(name)) out = [card(p('Setup pending: add Firebase details in config.js'))];
   else try { out = await pages[name](id); } catch (e) { out = [card(p('Could not load: ' + (e.code || e.message)))]; }
@@ -148,8 +202,12 @@ if (ready) {
   A = a; F = f;
   const fb = core.initializeApp(C.firebase); auth = A.getAuth(fb); db = F.getFirestore(fb);
   A.onAuthStateChanged(auth, async u => {
-    user = u; isAdmin = false;
+    if (!u) opened = false;
+    user = u; isAdmin = false; authKnown = false; registered = false;
     if (u) try { isAdmin = (await F.getDoc(F.doc(db, 'admins', u.uid))).exists(); } catch (e) {}
+    if (u) try { const s = await F.getDoc(F.doc(db, 'students', u.uid)); registered = isAdmin || !!s.data()?.registered; } catch (e) { registered = true; }
+    if (u && registered) F.setDoc(F.doc(db, 'emails', u.email), { ok: true }).catch(() => {});
+    authKnown = true;
     render();
   });
 }

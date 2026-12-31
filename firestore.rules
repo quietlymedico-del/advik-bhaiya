@@ -5,15 +5,33 @@ service cloud.firestore {
     function admin() { return signedIn() && exists(/databases/$(db)/documents/admins/$(request.auth.uid)); }
     function bought(item) {
       return signedIn()
+        && !exists(/databases/$(db)/documents/blocked/$(request.auth.uid))
         && exists(/databases/$(db)/documents/orders/$(request.auth.uid + '_' + item))
         && get(/databases/$(db)/documents/orders/$(request.auth.uid + '_' + item)).data.status == 'approved';
     }
+    match /emails/{email} { allow get: if true; allow create, update: if signedIn() && request.auth.token.email == email; }
+    match /users/{uid} { allow read, write: if signedIn() && request.auth.uid == uid; }
     match /admins/{uid} { allow read: if signedIn() && request.auth.uid == uid; }
+    match /students/{uid} {
+      allow read: if admin() || (signedIn() && request.auth.uid == uid);
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
+    match /blocked/{uid} {
+      allow read: if admin() || (signedIn() && request.auth.uid == uid);
+      allow write: if admin();
+    }
+    match /chats/{uid} {
+      allow read, write: if admin() || (signedIn() && request.auth.uid == uid);
+      match /messages/{m} {
+        allow read: if admin() || (signedIn() && request.auth.uid == uid);
+        allow create: if (admin() && request.resource.data.from == 'admin') || (signedIn() && request.auth.uid == uid && request.resource.data.from == 'user');
+      }
+    }
     match /items/{item} {
-      allow read: if true;
+      allow read: if signedIn();
       allow write: if admin();
       match /lessons/{l} {
-        allow read: if admin() || get(/databases/$(db)/documents/items/$(item)).data.price == 0 || bought(item);
+        allow read: if admin() || (signedIn() && get(/databases/$(db)/documents/items/$(item)).data.price == 0) || bought(item);
         allow write: if admin();
       }
     }
@@ -24,22 +42,11 @@ service cloud.firestore {
         && id == request.auth.uid + '_' + request.resource.data.itemId
         && request.resource.data.status == 'pending'
         && request.resource.data.price == get(/databases/$(db)/documents/items/$(request.resource.data.itemId)).data.price;
+      allow create: if admin();
       allow update, delete: if admin();
     }
-    match /students/{uid} {
-      allow read: if admin() || (signedIn() && request.auth.uid == uid);
-      allow create, update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.email == request.auth.token.email
-        && request.resource.data.name is string && request.resource.data.name.size() < 80
-        && request.resource.data.mobile.matches('[6-9][0-9]{9}');
-    }
-    match /forms/{id} {
-      allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
-      allow write: if admin();
-    }
-    match /settings/{s} { allow read, write: if admin(); }
-    match /questions/{q} { allow read: if true; allow write: if admin(); }
-    match /notices/{n} { allow read: if true; allow write: if admin(); }
+    match /questions/{q} { allow read: if signedIn(); allow write: if admin(); }
+    match /notices/{n} { allow read: if signedIn(); allow write: if admin(); }
     match /doubts/{d} {
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
       allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
@@ -47,4 +54,3 @@ service cloud.firestore {
     }
   }
 }
-

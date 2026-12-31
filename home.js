@@ -36,11 +36,35 @@
     list.forEach(function (i) {
       var c = make('div', 'prod');
       var buy = make('div', 'buy');
-      buy.append(make('b', '', i.price ? '₹' + i.price : 'Free'), to('#item/' + i.id, 'dark', i.price ? 'Buy Now' : 'View'));
-      c.append(make('div', 'cover', i.title), make('h3', '', i.title), make('p', '', i.desc), buy);
+      buy.append(window.priceTag ? window.priceTag(i) : make('b', '', i.price ? '₹' + i.price : 'Free'), to('#item/' + i.id, 'dark', i.price ? 'Buy Now' : 'View'));
+      c.append(window.cover ? window.cover(i) : make('div', 'cover', i.title), make('h3', '', i.title), make('p', '', i.desc), buy);
       box.append(c);
     });
     return [make('h2', '', title), box];
+  }
+
+  function contactForm(C) {
+    var box = make('div', 'card'), name = make('input'), phone = make('input'), msg = make('textarea'), send = make('button', '', 'Send message');
+    name.placeholder = 'Aapka naam';
+    phone.placeholder = 'Mobile number';
+    phone.type = 'tel';
+    phone.maxLength = 15;
+    msg.placeholder = 'Apna message likho';
+    msg.rows = 4;
+    msg.maxLength = 500;
+    [name, phone, msg].forEach(function (f) { f.setAttribute('aria-label', f.placeholder); f.style.cssText = 'width:100%;box-sizing:border-box;margin-bottom:10px'; });
+    send.type = 'button';
+    send.style.width = '100%';
+    send.onclick = function () {
+      var n = name.value.trim(), m = msg.value.trim(), ph = phone.value.trim();
+      if (!n || !m || ph.replace(/\D/g, '').length < 10) return alert('Naam, 10 digit mobile number aur message likho');
+      var text = '[Contact] ' + n + ' (' + ph + '): ' + m;
+      if (!window.saveContact) return alert('Thodi der baad try karo');
+      send.disabled = true;
+      window.saveContact(text).then(function () { msg.value = ''; }).catch(function (e) { alert(e.code || e.message); }).then(function () { send.disabled = false; });
+    };
+    box.append(name, phone, msg, send);
+    return box;
   }
 
   window.homeView = function (notices, items, C, mine) {
@@ -49,36 +73,40 @@
     var approved = {};
     ((mine && mine.orders) || []).forEach(function (o) { if (o.status === 'approved') approved[o.itemId] = true; });
     var paid = courses.filter(function (i) { return i.price && approved[i.id]; });
-    var freeBatches = courses.filter(function (i) { return !i.price; });
+    // student ki class wale batch; jis batch par class set nahi hai wo sabko dikhta hai
+    var myCls = (mine && mine.cls) || '';
+    var t0 = new Date();
+    var forMe = courses.filter(function (i) {
+      var fits = !i.cls || !myCls || i.cls.split(',').indexOf(myCls) > -1;
+      var over = i.end && new Date(i.end + 'T23:59:59') < t0;
+      return fits && !over && !(i.price && approved[i.id]);
+    });
     var saved = '';
     try { saved = localStorage.getItem('batch') || ''; } catch (e) {}
-    var current = paid.concat(freeBatches).filter(function (i) { return i.id === saved; })[0] || paid[0];
-    var pick = make('button', 'pick');
-    pick.setAttribute('aria-expanded', 'false');
-    pick.append(make('b', '', current ? current.title : 'NEET Class 11 & 12'), make('span', '', '▾'));
+    var current = paid.filter(function (i) { return i.id === saved; })[0] || paid[0];
     var menu = make('div', 'batches');
-    function group(title, list, empty) {
-      menu.append(make('h4', '', title));
-      if (!list.length) menu.append(make('p', '', empty));
-      list.forEach(function (i) {
+    if (current) {
+      var pick = make('button', 'pick');
+      pick.setAttribute('aria-expanded', 'false');
+      pick.append(make('b', '', current.title), make('span', '', '▾'));
+      paid.forEach(function (i) {
         var a = to('#item/' + i.id);
-        a.append(make('span', '', i.title), make('em', '', i.price ? 'PAID' : 'FREE'));
+        a.append(make('span', '', i.title));
         a.onclick = function () { try { localStorage.setItem('batch', i.id); } catch (e) {} };
         menu.append(a);
       });
+      pick.onclick = function () { pick.setAttribute('aria-expanded', menu.classList.toggle('open')); };
+      batch.append(make('small', '', 'YOUR BATCH'), pick);
     }
-    group('Paid batches', paid, mine && mine.loggedIn ? 'You have not enrolled in a paid batch yet' : 'Log in to see your paid batches');
-    group('Free batches', freeBatches, 'No free batches yet');
-    pick.onclick = function () { pick.setAttribute('aria-expanded', menu.classList.toggle('open')); };
-    batch.append(make('small', '', 'YOUR BATCH'), pick);
+    var freeForMe = forMe.filter(function (i) { return !i.price; })[0];
 
     var free = items.filter(function (i) { return !i.price; });
     var help = C.whatsapp ? 'https://wa.me/' + C.whatsapp : '#doubt';
     var demo = free.length ? '#item/' + free[0].id : '#courses';
     var grid = make('div', 'grid');
-    [['play', 'All Classes', '#courses', '#E8544A'], ['clock', 'All Tests', '#test', '#D9467A'],
+    [['play', 'All Classes', current || freeForMe ? '#item/' + (current || freeForMe).id : '#courses', '#E8544A'], ['clock', 'All Tests', '#test', '#D9467A'],
      ['help', 'My Doubts', '#doubt', '#2F6FE4'], ['file', 'Notes', '#notes', '#5B5FEF'],
-     ['star', 'Free Demo', demo, '#B7791F'], ['cap', 'My Batch', '#me', '#2F855A'],
+     ['star', 'Free Demo', demo, '#B7791F'], ['cap', 'My Batch', '#my', '#2F855A'],
      ['chat', 'Help', help, '#C05621'], ['user', 'Account', '#me', '#4A5568']].forEach(function (t) { grid.append(tile(t)); });
 
     var now = new Date();
@@ -105,7 +133,9 @@
       return a;
     }
 
-    var out = [batch, menu, grid, toggle(grid, 'open')];
+    // batch nahi khareeda to upar wala batch section nahi dikhta
+    var out = current ? [batch, menu] : [];
+    out.push(grid, toggle(grid, 'open'));
 
     var todays = classes.filter(function (c) { return c.day === today; });
     out.push(make('h2', '', 'Today\'s Classes (' + todays.length + ')'));
@@ -121,7 +151,7 @@
     out.push(wb, week);
 
     var zone = make('div', 'zone');
-    [['cap', 'My Batches', '#me'], ['book', 'Library', '#notes'], ['pen', 'Practice', '#test'],
+    [['cap', 'My Batches', '#my'], ['book', 'Library', '#notes'], ['pen', 'Practice', '#test'],
      ['help', 'My Doubts', '#doubt'], ['play', 'Demo Class', demo], ['chat', 'Help', help]
     ].forEach(function (z) { zone.append(tile(z)); });
     out.push(make('h2', '', 'My Study Zone'), zone, toggle(zone, 'open'));
@@ -132,12 +162,12 @@
 
     var notes = items.filter(function (i) { return i.type === 'notes'; });
     if (notes.length) out.push.apply(out, row('Notes Store', notes));
-    if (courses.length) out.push.apply(out, row('Batches for you', courses));
+    if (current && forMe.length) out.push.apply(out, row('More batches for you', forMe));
 
+    // Updates tabhi dikhenge jab admin ne koi notice bheja ho
     var up = make('h2', '', 'Updates (' + updates.length + ')');
     up.id = 'updates';
-    out.push(up);
-    if (!updates.length) out.push(make('div', 'card', 'No updates yet'));
+    if (updates.length) out.push(up);
     updates.forEach(function (n) { out.push(make('div', 'card', n.text)); });
 
     var about = make('section', 'fcard');
@@ -145,10 +175,8 @@
     photo.src = 'founder.jpg';
     photo.alt = C.founder || 'Founder';
     var name = (C.founder || 'Advik Bhaiya').split('(')[0].trim();
-    var tags = make('div', 'ftags');
-    ['NEET Class 11 & 12', 'Video Lectures', 'PDF Notes'].forEach(function (t) { tags.append(make('span', '', t)); });
     about.append(make('small', '', 'MEET OUR FOUNDER'), photo, make('h3', '', name),
-      make('div', 'frole', 'Founder & Teacher · Advik Bhaiya 2.0'), make('div', 'frole', 'Qualification: B.Sc. Graduate'), make('p', '', C.about), tags);
+      make('div', 'frole', 'Founder & Teacher · Advik Bhaiya 2.0'), make('div', 'frole', 'Qualification: B.Sc. Graduate'), make('p', '', C.about));
     out.push(about, make('div', 'slogan', 'Roz thoda padho, manzil paas aayegi.'));
     return out;
   };
