@@ -25,6 +25,10 @@
   btn.textContent = '✨ Update';
   cover.append(logo, text, btn);
   var locked = false;
+  // is phone ne aakhri baar kaunsa version update kiya
+  function seen(v) {
+    try { if (v) localStorage.setItem('appVer', v); return localStorage.getItem('appVer'); } catch (e) { return null; }
+  }
 
   text.textContent = 'Loading...';
   btn.hidden = true;
@@ -38,16 +42,20 @@
       .then(function (r) { return r.json(); })
       .then(function (d) {
         clearTimeout(timer);
-        if (!d.v || Number(d.v) <= Number(mine)) { locked = false; return open(); }
+        var last = seen();
+        if (!d.v || (Number(d.v) <= Number(mine) && (!last || Number(d.v) <= Number(last)))) {
+          if (d.v) seen(d.v);
+          locked = false; return open();
+        }
         locked = true;
         text.textContent = 'Naya update aaya hai. App use karne ke liye update karo.';
         btn.hidden = false;
-        btn.onclick = function () { location.replace(location.pathname + '?v=' + d.v + location.hash); };
+        btn.onclick = function () { seen(d.v); location.replace(location.pathname + '?v=' + d.v + location.hash); };
         document.body.append(cover);
       })
       .catch(function () { clearTimeout(timer); open(); });
   }
   document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
-  setInterval(check, 5 * 60 * 1000);
+  setInterval(check, 60 * 1000);
   check();
 })();
