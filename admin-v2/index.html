@@ -1,0 +1,80 @@
+\
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#6d28d9">
+<title>Advik Bhaiya 2.0 · Admin</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="top">
+  <div><small>AD​​VIK BHAIYA 2.0</small><h1>Admin Console</h1></div>
+  <button id="logout" class="ghost" hidden>Logout</button>
+</header>
+<main>
+<section id="login" class="panel login">
+  <h2>Admin Login</h2>
+  <p>Apne existing Firebase Email/Password account se login karein.</p>
+  <label>Email<input id="email" type="email" autocomplete="username"></label>
+  <label>Password<input id="password" type="password" autocomplete="current-password"></label>
+  <button id="loginBtn">Login</button>
+  <p id="loginMsg" class="muted"></p>
+</section>
+
+<section id="app" hidden>
+  <div class="welcome"><div><span class="muted">Welcome back</span><h2 id="who">Admin</h2></div><span id="role" class="pill">Admin</span></div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="overview" class="active">Overview</button>
+    <button data-tab="courses">Courses</button>
+    <button data-tab="students">Students</button>
+    <button data-tab="payments">Payments</button>
+    <button data-tab="notices">Notices</button>
+    <button data-tab="questions">Questions</button>
+    <button data-tab="logs">Activity</button>
+  </nav>
+
+  <section class="tab active" id="tab-overview">
+    <div class="stats">
+      <article><small>Total students</small><b id="sStudents">—</b></article>
+      <article><small>Courses / notes</small><b id="sCourses">—</b></article>
+      <article><small>Pending orders</small><b id="sPending">—</b></article>
+      <article><small>Approved sales*</small><b id="sSales">—</b></article>
+    </div>
+    <p class="muted">*Approved orders ka total; bank settlement ka proof nahi. Payment provider/bank statement se match zaroor karein.</p>
+    <div class="panel"><h3>Admin safety</h3><p>Admin access <code>admins/{uid}</code> document par depend karta hai. Firestore rules me bhi admin authorization enforce honi chahiye.</p></div>
+  </section>
+
+  <section class="tab" id="tab-courses">
+    <div class="panel"><h3>Course / Batch add</h3>
+      <label>Title<input id="courseTitle"></label>
+      <label>Description<textarea id="courseDesc"></textarea></label>
+      <label>Price ₹<input id="coursePrice" type="number" min="0" value="0"></label>
+      <label>MRP ₹<input id="courseMrp" type="number" min="0" value="0"></label>
+      <label>Class / category<input id="courseCls" placeholder="11,12 / Dropper"></label>
+      <button id="addCourse">Add course</button>
+    </div>
+    <div id="courseList"></div>
+  </section>
+
+  <section class="tab" id="tab-students"><div class="panel"><h3>Students</h3><input id="studentSearch" placeholder="Name / email search"><div id="studentList"></div></div></section>
+  <section class="tab" id="tab-payments"><div class="panel"><h3>Orders & payments</h3><p class="muted">Approve sirf bank/merchant statement se UTR verify karne ke baad karein.</p><div id="paymentList"></div></div></section>
+  <section class="tab" id="tab-notices">
+    <div class="panel"><h3>New notice</h3><textarea id="noticeText" placeholder="Notice likhein"></textarea><button id="addNotice">Publish notice</button></div><div id="noticeList"></div>
+  </section>
+  <section class="tab" id="tab-questions">
+    <div class="panel"><h3>Add question</h3>
+      <label>Question<textarea id="qText"></textarea></label>
+      <label>Option A<input id="qA"></label><label>Option B<input id="qB"></label>
+      <label>Option C<input id="qC"></label><label>Option D<input id="qD"></label>
+      <label>Correct option<select id="qCorrect"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></label>
+      <button id="addQuestion">Save question</button>
+    </div><div id="questionList"></div>
+  </section>
+  <section class="tab" id="tab-logs"><div class="panel"><h3>Recent admin activity</h3><div id="logList"></div></div></section>
+</section>
+<div id="toast" role="status"></div>
+</main>
+<script type="module" src="./app.js"></script>
+</body></html>
