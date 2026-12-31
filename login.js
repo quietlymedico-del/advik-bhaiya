@@ -144,7 +144,7 @@
 
     pages.me = async function () {
       if (x.user) { var out = await account.call(pages); out.splice(1, 0, motivation()); return out; }
-      return [el('div', { className: 'lg-top' }, el('img', { src: 'icon-192.png', alt: 'Advik Bhaiya logo' }), el('b', { textContent: 'Advik Bhaiya 2.0' })),
+      return [el('div', { className: 'lg-top' }, el('img', { src: 'icon-192.png?v=2', alt: 'Advik Bhaiya logo' }), el('b', { textContent: 'Advik Bhaiya 2.0' })),
         el('div', { className: 'lg-head' }, el('h2', { textContent: 'Login ya register karo' }), el('p', { textContent: 'NEET ki taiyari ke lectures, notes aur tests' })),
         authForm()];
     };
@@ -166,7 +166,7 @@
         try { await save(d); window.pendingReg = null; x.done(); }
         catch (err) { msg.textContent = 'Save nahi hua: ' + (err.code || err.message); go.disabled = false; }
       } }, ...f.nodes, go, msg, el('button', { type: 'button', className: 'lg-link', textContent: 'Logout', onclick: function () { x.logout(); } }));
-      return [el('div', { className: 'lg-brand' }, el('img', { src: 'icon-512.png', alt: 'Advik Bhaiya logo' }),
+      return [el('div', { className: 'lg-brand' }, el('img', { src: 'icon-512.png?v=2', alt: 'Advik Bhaiya logo' }),
         el('h2', { textContent: 'Apni details bharo' }), el('p', { textContent: x.user.email })), form];
     };
 
