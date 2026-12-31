@@ -1,4 +1,4 @@
-/* Advik AI: Doubt page ke upar AI chat */
+/* Gyanee AI: Doubt page ke upar AI chat */
 (function () {
   var URL = 'https://gyanee-ai.quietlymedico.workers.dev';
   var base = window.extendPages;
@@ -31,7 +31,7 @@
         }
         send.disabled = false;
       } });
-      var box = x.card(el('h3', { textContent: 'Advik AI' }), q, send, ans,
+      var box = x.card(el('h3', { textContent: 'Gyanee AI' }), q, send, ans,
         el('small', { textContent: 'Ye AI hai, galat ho sakta hai. NCERT ya teacher se check karo.' }));
       out.splice(1, 0, box);
       return out;
