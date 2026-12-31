@@ -50,7 +50,12 @@ service cloud.firestore {
     match /doubts/{d} {
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
       allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
-      allow update, delete: if admin();
+      // student apna doubt jawab aane se pehle badal sakta hai, aur mita sakta hai
+      allow update: if admin() || (signedIn() && resource.data.uid == request.auth.uid
+        && resource.data.answer == ''
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text'])
+        && request.resource.data.text is string);
+      allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
     }
   }
 }

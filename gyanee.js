@@ -74,6 +74,7 @@
     '#gy .bar button{background:linear-gradient(135deg,#C2410C,#EA580C);color:#fff}'
   ].join('');
   css.textContent += '#gy .gy-switch button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px}#gy .gy-pic{width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid #FFD1A1}';
+  css.textContent += '#gy .body .msg .gy-edit{margin-top:8px;padding:5px 12px;font-size:12px;background:#fff;color:#C2410C}';
   document.head.append(css);
 
   function make(tag, cls, text) {
@@ -190,13 +191,33 @@
 
   async function teacher(body, box, send, bubble) {
     box.placeholder = 'Teacher ke liye doubt likho';
-    var uid = x.user.uid;
+    send.textContent = 'Bhejo';
+    var uid = x.user.uid, editing = null, list = [];
+    function reset() { editing = null; box.value = ''; send.textContent = 'Bhejo'; }
+    var clear = make('button', '', '🗑 Clear chat');
+    clear.onclick = async function () {
+      if (!list.length || !confirm('Saare doubts aur jawab hamesha ke liye mit jayenge. Teacher ko bhi nahi dikhenge. Mitayein?')) return;
+      clear.disabled = true;
+      try {
+        await Promise.all(list.map(function (d) { return x.F.deleteDoc(x.F.doc(x.db, 'doubts', d.id)); }));
+        reset();
+      } catch (e) { alert('Clear nahi hua: ' + (e.code || e.message)); }
+      await load();
+      clear.disabled = false;
+    };
+    var head = panel.querySelector('.gy-head');
+    head.insertBefore(clear, head.lastChild);
     async function load() {
       try {
-        var old = await x.mine('doubts');
+        list = await x.mine('doubts');
         body.replaceChildren(make('small', '', 'Teacher ka jawab yahin aayega.'));
-        old.forEach(function (d) {
-          bubble(d.text, true);
+        list.forEach(function (d) {
+          var q = bubble(d.text, true);
+          if (!d.answer) {
+            var edit = make('button', 'gy-edit', '✏️ Edit');
+            edit.onclick = function () { editing = d.id; box.value = d.text; send.textContent = 'Save'; box.focus(); };
+            q.append(document.createElement('br'), edit);
+          }
           bubble(d.answer || 'Jawab abhi baaki hai');
         });
       } catch (e) { body.replaceChildren(make('small', '', 'Doubt load nahi hue. Net check karo.')); }
@@ -206,10 +227,11 @@
       if (!text || send.disabled) return;
       send.disabled = true;
       try {
-        await x.F.addDoc(x.F.collection(x.db, 'doubts'), { uid: uid, email: x.user.email, text: text, answer: '' });
-        box.value = '';
+        if (editing) await x.F.updateDoc(x.F.doc(x.db, 'doubts', editing), { text: text });
+        else await x.F.addDoc(x.F.collection(x.db, 'doubts'), { uid: uid, email: x.user.email, text: text, answer: '' });
+        reset();
         await load();
-      } catch (e) { alert('Doubt nahi gaya, dobara try karo'); }
+      } catch (e) { alert('Nahi hua: ' + (e.code || e.message)); }
       send.disabled = false;
     };
     await load();
