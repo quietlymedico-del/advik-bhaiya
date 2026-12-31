@@ -109,6 +109,7 @@
     pic.src = 'founder.jpg';
     pic.alt = '';
     top.lastChild.prepend(pic);
+    var aiPic = make('img', 'gy-pic'); aiPic.src = 'ai-mascot.png'; aiPic.alt = ''; top.children[top.children.length - 2].prepend(aiPic);
     var cross = make('button', 'x', '✕');
     cross.setAttribute('aria-label', 'Band karo');
     cross.onclick = close;
